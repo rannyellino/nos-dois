@@ -1,0 +1,24 @@
+name: nos_dois
+description: "Nós Dois — atividades, conversas e momentos para casais."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pocketbase: ^0.26.0
+  http: ^1.6.0
+  flutter_secure_storage: ^11.2.0
+  # Já redimensiona e comprime na captura (maxWidth/imageQuality), sem pacote extra de compressão.
+  image_picker: ^1.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
