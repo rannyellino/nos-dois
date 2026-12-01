@@ -1,0 +1,24 @@
+# systemd na VPS: /etc/systemd/system/nos-dois.service
+# O repositório fica em /opt/nos-dois; o binário é baixado lá por backend/scripts/get-pocketbase.sh.
+[Unit]
+Description=Nos Dois - PocketBase
+After=network.target
+
+[Service]
+Type=simple
+User=nosdois
+Group=nosdois
+WorkingDirectory=/opt/nos-dois/backend
+ExecStart=/opt/nos-dois/backend/pocketbase serve --http=127.0.0.1:8090
+Restart=always
+RestartSec=5
+LimitNOFILE=4096
+# Endurecimento: só escreve em pb_data.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/nos-dois/backend/pb_data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# Caddy na VPS: HTTPS automático na frente do PocketBase (que só escuta em 127.0.0.1).
+# Trocar o domínio pelo real e copiar para /etc/caddy/Caddyfile.
+api.exemplo.com.br {
+	encode zstd gzip
+
+	request_body {
+		# Foto já chega comprimida; folga acima do maxSize da coleção photos (3 MB).
+		max_size 5MB
+	}
+
+	reverse_proxy 127.0.0.1:8090 {
+		# Realtime (SSE) do PocketBase não pode ser bufferizado.
+		flush_interval -1
+	}
+}
