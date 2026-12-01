@@ -1,0 +1,142 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Regra obrigatória: CLAUDE.md ↔ AGENTS.md
+
+`CLAUDE.md` e `AGENTS.md` têm o **mesmo conteúdo** (só o cabeçalho muda). Toda alteração em um deve ser replicada
+no outro na mesma tarefa/commit. Nunca deixe os dois divergirem.
+
+## Subagentes
+
+Opus = orquestrador (nunca spawnar `model: "opus"`). Haiku: busca/leitura/listagem/Explore pequeno. Sonnet:
+implementação, refatoração, análise multi-arquivo, testes, Explore médio/amplo.
+
+## O que é
+
+**Nós Dois**: app Android/iOS para casais que já estão juntos — atividades do dia, sugestões de conversa, fotos do
+casal e recomendações de entretenimento cruzando os interesses dos dois. Uso esperado de 20–30 min/dia. O que guia
+toda decisão técnica:
+
+- **Leve e rápido**: cada ação responde na hora; evitar dependência pesada.
+- **Infra mínima**: produção numa VPS básica (pouca CPU/RAM); nada que exija vários serviços.
+- **Imagens**: no máximo **3 fotos por usuário por dia**, comprimidas no app antes do upload.
+
+**Ambientes**: o PC Windows onde está o repositório é só **desenvolvimento** (PocketBase local em `backend/`). A
+**produção é uma VPS Linux** separada — nada aqui é hospedagem. Binário e banco são de cada ambiente; o que vai do
+repositório para a VPS é só `backend/pb_migrations/`, `backend/pb_hooks/` e `deploy/`.
+
+## Stack
+
+| Camada | Escolha |
+|---|---|
+| App | Flutter (Dart), um código para Android e iOS |
+| Backend | PocketBase (binário único, SQLite, auth, arquivos, realtime) |
+| Arquivos | storage S3 do PocketBase apontado para Cloudflare R2 (produção) |
+| Push | Firebase Cloud Messaging |
+| Proxy/HTTPS | Caddy na frente do PocketBase (VPS) |
+
+Não introduzir outro backend (Node, Python, Supabase) sem decisão explícita do usuário. Regra de negócio no servidor
+fica em hooks JS do PocketBase (`backend/pb_hooks/`). O PocketBase é pré-1.0 e quebra compatibilidade entre versões:
+versão fixada em `backend/scripts/get-pocketbase.sh`, mesma no dev e na VPS; antes de usar API de hook/migration,
+conferir a doc da versão fixada (https://pocketbase.io/docs/), não confiar na memória.
+
+## Comandos
+
+```bash
+# Backend (de backend/)
+bash scripts/get-pocketbase.sh          # baixa o binário fixado para a máquina atual (dev ou VPS)
+./pocketbase serve                      # http://127.0.0.1:8090, admin em /_/; aplica migrations pendentes
+./pocketbase migrate up                 # aplica migrations sem subir o servidor
+./pocketbase migrate create "nome"      # migration vazia em pb_migrations/
+python tests/smoke_test.py              # com o serve rodando: regras de casal/fotos/rules de ponta a ponta (só local)
+
+# App (de app/)
+flutter pub get
+flutter run --dart-define=PB_URL=http://10.0.2.2:8090   # emulador Android -> PB local (simulador iOS: 127.0.0.1)
+flutter analyze                                          # antes de todo commit do app
+flutter test                                             # suíte inteira antes de todo commit do app
+flutter test test/caminho/arquivo_test.dart              # um arquivo
+flutter test --plain-name "nome do teste"                # um teste
+```
+
+Ambiente novo: `backend/`: rodar o script do binário e `./pocketbase superuser upsert <email> <senha>`. `app/`: se
+`android/`/`ios/` não existirem, gerar com `flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios .`
+(não sobrescreve `lib/` nem `pubspec.yaml`), depois `flutter pub get` e os ajustes nativos listados no `README.md`
+(INTERNET, cleartext só no debug, textos de câmera/galeria no iOS).
+
+## Arquitetura
+
+```
+app/        Flutter: lib/core (config, cliente PocketBase, tema), lib/features/<feature> (telas + lógica)
+backend/    PocketBase: pb_migrations/ (schema versionado), pb_hooks/ (rotas e regras de servidor)
+deploy/     Caddyfile e unit systemd da VPS
+```
+
+`backend/pocketbase(.exe)` e `backend/pb_data/` ficam fora do git.
+
+**Modelo de dados** (PocketBase):
+- `users` (auth): `name`, `avatar`, `couple`, `interests`, `fcm_token`. O usuário não pode alterar `couple` pela API.
+- `couples`: `invite_code` (único), `members` (máx. 2). Criar/entrar no casal só pelas rotas `/api/nd/couple/*`
+  (`couples.pb.js`), em transação.
+- `interests`: catálogo usado no perfil e nas recomendações.
+- `activities`: catálogo curado no admin (`kind` = activity | conversation | entertainment, `interests`).
+- `couple_activities`: o que foi sugerido ao casal num dia (`slot` = kind; único por casal+data+slot). Criadas só
+  pela rota `GET /api/nd/today` (`today.pb.js`), que pontua o catálogo pelos interesses dos dois.
+- `responses` e `photos`: `couple` e `user` são preenchidos pelo hook a partir do token, nunca pelo corpo da
+  requisição. Limite de 3 fotos/dia por usuário (dia em America/Sao_Paulo) imposto no hook — o app também valida,
+  mas o servidor é a fonte da verdade.
+
+**Isolamento por casal**: toda coleção com dado do casal tem campo `couple` e API rules
+`couple = @request.auth.couple`; nenhuma rota expõe dado de outro casal (objeto alheio = 404). Coleção nova nasce
+com as rules na mesma migration.
+
+**Hooks**: handlers do PocketBase rodam isolados e não enxergam variável/função do arquivo — código compartilhado
+fica em `backend/pb_hooks/lib/nd.js` e cada handler faz `require(`${__hooks}/lib/nd.js`)` dentro de si. Regra de
+servidor nova ganha caso em `backend/tests/smoke_test.py`.
+
+**Schema só por migration** (`backend/pb_migrations/`, JS): nunca mudar schema só pelo painel admin sem a migration
+correspondente — a VPS só recebe o que está nas migrations.
+
+## Regras que valem pra todo código
+
+**Antes de todo deploy** (subir para a VPS ou build de loja): varrer o diff desde o último deploy com as skills
+security-reviewer + secure-code-guardian (rules de cada coleção, rotas dos hooks, o que o app grava no aparelho) e
+rodar `dart pub outdated`. Achou algo: corrigir (com teste, commit), rodar as suítes e só então subir. Nada sobe com
+achado em aberto sem o usuário aceitar explicitamente. Relatar o que foi verificado e corrigido.
+
+**Git**: commit imediato após cada mudança concluída (Conventional Commits, um por unidade lógica; escopo `app`,
+`backend`, `deploy`, `docs`...). **Push só quando o usuário pedir.** Add por caminho; arquivos soltos nunca entram.
+
+**Dados**: dado que pode faltar ganha situação explícita (sem foto, sem interesse em comum, parceiro ainda não
+entrou), nunca vazio calado. Ação que cria registro não pode duplicar se repetida (índice único + idempotência).
+
+**Segurança e privacidade**
+- Fotos são arquivos protegidos (acesso por token de arquivo), nunca URL pública.
+- Sessão salva em `flutter_secure_storage`, nunca em `shared_preferences`. Sem segredo no app (o bundle é
+  público). HTTPS sempre em produção.
+- Exclusão de conta dentro do app + política de privacidade (Apple/Google/LGPD). Nunca logar e-mail, nome ou
+  conteúdo de resposta/foto.
+
+**App (front)**
+- Celular primeiro: área de toque ≥ 48 dp, `SafeArea`, teclado não cobre campo; lista longa com `ListView.builder`
+  paginada, nunca construir tudo de uma vez.
+- Modo claro e escuro pelo tema (`ColorScheme`/tokens em `lib/core/theme.dart`), nunca cor solta em widget; contraste
+  ≥ 4.5:1 nos DOIS temas; sempre skill `ui-ux-pro-max`. Acessibilidade: `Semantics`/`tooltip` em todo controle sem
+  texto.
+- Textos em português do Brasil, sem jargão técnico.
+
+**Código**: comentários em português, só o "porquê". Dart com `flutter_lints` sem aviso; regra de negócio fora dos
+widgets (serviços em `lib/features/<feature>/`).
+
+## Skills
+
+- App: flutter-expert, ui-ux-pro-max, design-system.
+- Backend/VPS: devops-engineer; documentação: code-documenter.
+- Segurança: security-reviewer + secure-code-guardian juntas (obrigatórias antes de deploy).
+- Funcionalidade nova ou mudança de regra: especificar antes de codar (SDD com OpenSpec, `/opsx:propose` -> usuário
+  revisa -> `/opsx:apply` -> `/opsx:archive`), não TDD. Testes unitários seguem obrigatórios: cada cenário vira teste;
+  bug corrigido ganha teste. Bug pequeno, texto e tarefa operacional não precisam de especificação.
+
+**Manutenção deste guia**: só regra que vale pro projeto inteiro, curta (regra + o porquê não óbvio); sem datas nem
+histórico de incidentes (isso é do git/Obsidian). Lembrete: alterou aqui, altera o `AGENTS.md`.

@@ -1,0 +1,37 @@
+# PocketBase: binário e banco são de cada ambiente (dev ou VPS)
+backend/pocketbase
+backend/pocketbase.exe
+backend/pb_data/
+backend/*.zip
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/.pub-cache/
+app/.pub/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+app/android/**/*.jks
+app/android/**/*.keystore
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/Generated.xcconfig
+app/ios/Flutter/flutter_export_environment.sh
+app/ios/Runner/GoogleService-Info.plist
+app/android/app/google-services.json
+
+# Segredos e ambiente
+.env
+*.env
+!*.env.exemplo
+
+# IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
