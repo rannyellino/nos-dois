@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Método de desenvolvimento e regra de testes: docs/desenvolvimento.md. Regras gerais: CLAUDE.md (igual ao AGENTS.md).
+  App de casais "Nós Dois": Flutter em app/, PocketBase em backend/ (migrations JS + hooks JS), produção numa VPS básica.
+  Leve e rápido: cada ação responde na hora; nada que exija serviço extra na VPS.
+  Cada pessoa tem a própria conta; o casal se liga por código e fica ligado até um desligar ou excluir a conta.
+  Todo dado de casal é isolado pelo casal do token (objeto de outro casal = 404); dono e casal vêm do token, nunca do corpo.
+  Dado que pode faltar tem situação própria, nunca vazio calado.
+
+rules:
+  proposal:
+    - Dizer o que fica de fora, se muda schema (migration nova) e se exige versão nova do app nas lojas.
+  specs:
+    - Todo cenário precisa ser verificável por um teste automatizado (smoke test do backend ou flutter test).
+  design:
+    - Tela nova ou alterada segue celular primeiro, modo claro e escuro pelo tema e acessibilidade (CLAUDE.md).
+    - Regra de servidor fica em hook do PocketBase; schema e API rules só por migration.
+  tasks:
+    - Todo cenário de servidor tem caso em backend/tests/smoke_test.py.
+    - Mudança no app termina com flutter analyze e flutter test sem erro.
+    - Mudança em CLAUDE.md é replicada no AGENTS.md.
+
+operations:
+  apply:
+    guidance:
+      - Marcar a tarefa como concluída só com o teste dela passando.
+      - Nunca apagar nem enfraquecer teste existente para a tarefa passar.
+      - Commit por unidade lógica (Conventional Commits), push só quando o usuário pedir.
