@@ -30,8 +30,11 @@ toda decisão técnica:
   duas contas ficam ligadas. Uma conta só pode estar ligada a **um** casal por vez, e um casal tem no máximo 2 pessoas.
 - O vínculo **continua ativo até um dos dois desligá-lo ou excluir a própria conta**. Nenhum dos dois precisa da
   aprovação do outro para desligar; nada desliga sozinho (inatividade, tempo etc.).
-- Ainda não implementado: rota de desligar o vínculo e exclusão de conta. O destino dos dados do casal (fotos,
-  respostas, histórico) depois de desligar ainda não foi decidido — perguntar ao usuário antes de implementar.
+- **Ao desligar** (ou quando um exclui a conta): o vínculo cai na hora e as duas contas ficam livres para um novo
+  casal; o casal antigo não recebe mais nada. As **fotos ficam só para baixar, para os dois, por 7 dias**; depois,
+  **tudo do casal é apagado** de forma definitiva (fotos e arquivos, respostas, sugestões, o casal). Antes de confirmar,
+  o app oferece baixar as fotos.
+- Ainda não implementado: especificado em `openspec/changes/desligar-vinculo-e-excluir-conta/` (aguardando revisão).
 
 **Ambientes**: o PC Windows onde está o repositório é só **desenvolvimento** (PocketBase local em `backend/`). A
 **produção é uma VPS Linux** separada — nada aqui é hospedagem. Binário e banco são de cada ambiente; o que vai do
@@ -82,6 +85,9 @@ Ambiente novo: `backend/`: rodar o script do binário e `./pocketbase superuser 
 app/        Flutter: lib/core (config, cliente PocketBase, tema), lib/features/<feature> (telas + lógica)
 backend/    PocketBase: pb_migrations/ (schema versionado), pb_hooks/ (rotas e regras de servidor)
 deploy/     Caddyfile e unit systemd da VPS
+docs/       desenvolvimento.md (SDD e testes)
+openspec/   specs vigentes (specs/) e mudanças em andamento (changes/)
+.claude/    skills/ e commands/opsx/ do projeto (Claude Code); .agents/skills/ = fluxos OpenSpec para outros agentes
 ```
 
 `backend/pocketbase(.exe)` e `backend/pb_data/` ficam fora do git.
@@ -111,9 +117,9 @@ correspondente — a VPS só recebe o que está nas migrations.
 
 ## Regras que valem pra todo código
 
-**Antes de todo deploy** (subir para a VPS ou build de loja): varrer o diff desde o último deploy com as skills
-security-reviewer + secure-code-guardian (rules de cada coleção, rotas dos hooks, o que o app grava no aparelho) e
-rodar `dart pub outdated`. Achou algo: corrigir (com teste, commit), rodar as suítes e só então subir. Nada sobe com
+**Antes de todo deploy** (subir para a VPS ou build de loja): ler `.claude/skills/security-and-hardening/SKILL.md`
+e varrer o diff desde o último deploy pelo checklist dela, com security-reviewer + secure-code-guardian (rules de cada
+coleção, rotas dos hooks, o que o app grava no aparelho), e rodar `dart pub outdated`. Achou algo: corrigir (com teste, commit), rodar as suítes e só então subir. Nada sobe com
 achado em aberto sem o usuário aceitar explicitamente. Relatar o que foi verificado e corrigido.
 
 **Git**: commit imediato após cada mudança concluída (Conventional Commits, um por unidade lógica; escopo `app`,
@@ -140,14 +146,34 @@ entrou), nunca vazio calado. Ação que cria registro não pode duplicar se repe
 **Código**: comentários em português, só o "porquê". Dart com `flutter_lints` sem aviso; regra de negócio fora dos
 widgets (serviços em `lib/features/<feature>/`).
 
-## Skills
+## Skills do projeto (`.claude/skills/<nome>/SKILL.md`)
 
-- App: flutter-expert, ui-ux-pro-max, design-system.
-- Backend/VPS: devops-engineer; documentação: code-documenter.
-- Segurança: security-reviewer + secure-code-guardian juntas (obrigatórias antes de deploy).
-- Funcionalidade nova ou mudança de regra: especificar antes de codar (SDD com OpenSpec, `/opsx:propose` -> usuário
-  revisa -> `/opsx:apply` -> `/opsx:archive`), não TDD. Testes unitários seguem obrigatórios: cada cenário vira teste;
-  bug corrigido ganha teste. Bug pequeno, texto e tarefa operacional não precisam de especificação.
+Versionadas no repositório para valerem em qualquer máquina. O Claude Code carrega sozinho; outros agentes leem o
+`SKILL.md` indicado quando o assunto bater. Ler a skill **antes** de começar a tarefa correspondente:
+
+| Quando | Skill |
+|---|---|
+| Qualquer código em `app/` (widgets, estado, navegação, plataforma, performance) | flutter-expert |
+| Tela nova ou alterada, cor, tipografia, acessibilidade, revisão de UX | ui-ux-pro-max (sempre) + design-system (tokens/tema) |
+| Hooks, migrations ou rotas em `backend/` (JS do PocketBase) | javascript-pro |
+| Texto que o usuário lê: catálogo de atividades/conversas, mensagens do app, loja | humanizer |
+| Funcionalidade nova ou mudança de regra | openspec-propose / -apply-change / -archive-change (ver `docs/desenvolvimento.md`); openspec-explore para pensar antes |
+| Escrever ou organizar testes (smoke test do backend, `flutter test`) | test-master |
+| Bug, erro ou comportamento inesperado | debugging-wizard |
+| Revisar diff antes de commit grande ou a pedido | code-reviewer |
+| Entrada de usuário, auth, rules de coleção, arquivos, dados guardados no aparelho | security-and-hardening |
+| **Antes de todo deploy** | security-and-hardening (checklist) + security-reviewer + secure-code-guardian |
+| Auditoria de segurança / modelo de ameaças | as quatro de segurança juntas: + cybersecurity-analyst |
+| VPS, Caddy, systemd, backup, CI/CD | devops-engineer |
+| README, docs, comentários de API | code-documenter |
+
+Funcionalidade nova ou mudança de regra: especificar antes de codar (SDD com OpenSpec, `/opsx:propose` -> a outra pessoa
+do projeto ou o usuário revisa -> `/opsx:apply` -> `/opsx:archive`), não TDD. Testes seguem obrigatórios: cada cenário
+vira teste; bug corrigido ganha teste. Bug pequeno, texto e tarefa operacional não precisam de especificação. Detalhes:
+`docs/desenvolvimento.md`; contexto do OpenSpec: `openspec/config.yaml`.
+
+**Projeto a duas pessoas**: tudo que é preciso para rodar em outra máquina fica no `README.md` (pré-requisitos,
+setup, comandos). Mudou setup, dependência ou ferramenta: atualizar o README no mesmo commit.
 
 **Manutenção deste guia**: só regra que vale pro projeto inteiro, curta (regra + o porquê não óbvio); sem datas nem
 histórico de incidentes (isso é do git/Obsidian). Lembrete: alterou aqui, altera o `AGENTS.md`.
