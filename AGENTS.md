@@ -22,6 +22,17 @@ toda decisão técnica:
 - **Infra mínima**: produção numa VPS básica (pouca CPU/RAM); nada que exija vários serviços.
 - **Imagens**: no máximo **3 fotos por usuário por dia**, comprimidas no app antes do upload.
 
+## Regras de negócio
+
+**Conta e vínculo do casal**
+- Cada pessoa tem a **própria conta** (login pessoal); não existe conta compartilhada do casal.
+- O casal se forma por **match dentro do app**: um cria o vínculo e recebe um código, o outro digita o código e as
+  duas contas ficam ligadas. Uma conta só pode estar ligada a **um** casal por vez, e um casal tem no máximo 2 pessoas.
+- O vínculo **continua ativo até um dos dois desligá-lo ou excluir a própria conta**. Nenhum dos dois precisa da
+  aprovação do outro para desligar; nada desliga sozinho (inatividade, tempo etc.).
+- Ainda não implementado: rota de desligar o vínculo e exclusão de conta. O destino dos dados do casal (fotos,
+  respostas, histórico) depois de desligar ainda não foi decidido — perguntar ao usuário antes de implementar.
+
 **Ambientes**: o PC Windows onde está o repositório é só **desenvolvimento** (PocketBase local em `backend/`). A
 **produção é uma VPS Linux** separada — nada aqui é hospedagem. Binário e banco são de cada ambiente; o que vai do
 repositório para a VPS é só `backend/pb_migrations/`, `backend/pb_hooks/` e `deploy/`.
@@ -77,8 +88,8 @@ deploy/     Caddyfile e unit systemd da VPS
 
 **Modelo de dados** (PocketBase):
 - `users` (auth): `name`, `avatar`, `couple`, `interests`, `fcm_token`. O usuário não pode alterar `couple` pela API.
-- `couples`: `invite_code` (único), `members` (máx. 2). Criar/entrar no casal só pelas rotas `/api/nd/couple/*`
-  (`couples.pb.js`), em transação.
+- `couples`: `invite_code` (único), `members` (máx. 2). Criar/entrar no casal (e, quando existir, desligar) só pelas
+  rotas `/api/nd/couple/*` (`couples.pb.js`), em transação — ver "Conta e vínculo do casal".
 - `interests`: catálogo usado no perfil e nas recomendações.
 - `activities`: catálogo curado no admin (`kind` = activity | conversation | entertainment, `interests`).
 - `couple_activities`: o que foi sugerido ao casal num dia (`slot` = kind; único por casal+data+slot). Criadas só
