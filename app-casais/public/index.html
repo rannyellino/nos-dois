@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6f1">
+  <meta name="description" content="Desafios diários, recados, agenda e diário para o dia a dia a dois.">
+  <title>Entre Nós</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand" aria-label="Entre Nós">
+        <span class="brand-symbol" aria-hidden="true"></span>
+        <span>Entre Nós</span>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Menu principal">
+        <button class="nav-link" type="button" data-view="home" aria-current="page" aria-controls="home">
+          <span class="glyph glyph--home" aria-hidden="true"></span> Hoje
+        </button>
+        <button class="nav-link" type="button" data-view="agenda" aria-controls="agenda">
+          <span class="glyph glyph--calendar" aria-hidden="true"></span> Agenda
+        </button>
+        <button class="nav-link" type="button" data-view="messages" aria-controls="messages">
+          <span class="glyph glyph--envelope" aria-hidden="true"></span> Recados <span class="nav-badge" data-unread-messages aria-hidden="true" hidden></span>
+        </button>
+        <button class="nav-link" type="button" data-view="journal" aria-controls="journal">
+          <span class="glyph glyph--book" aria-hidden="true"></span> Diário
+        </button>
+      </nav>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="mobile-brand brand" aria-label="Entre Nós">
+          <span class="brand-symbol" aria-hidden="true"></span>
+          <span>Entre Nós</span>
+        </div>
+        <div class="pairing">
+          <span id="pairing-status" class="pairing-status">Ainda sem dupla</span>
+          <button type="button" id="open-auth" class="button button--small button--secondary">Criar ou entrar</button>
+          <button type="button" id="invite-trigger" class="button button--small button--secondary" hidden>Convidar</button>
+        </div>
+      </header>
+
+      <main id="main" class="main" tabindex="-1">
+        <section id="home" data-screen="home" aria-labelledby="greeting">
+          <div class="welcome">
+            <p class="date-label" id="date-label"></p>
+            <h1 id="greeting">Olá, vocês!</h1>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="activity-card" aria-labelledby="activity-title">
+              <div class="activity-content">
+                <p class="section-kicker">Desafio em dupla</p>
+                <h2 id="activity-title">Cozinhem juntos</h2>
+                <p id="activity-description">Escolham algo simples para preparar. Enquanto cozinham, contem um ao outro qual foi o melhor momento do dia.</p>
+                <div class="activity-meta">
+                  <span class="glyph glyph--time" aria-hidden="true"></span>
+                  <span id="activity-duration">20 min</span>
+                  <span class="activity-meta-separator" aria-hidden="true"></span>
+                  <span class="gem" aria-hidden="true"></span> +10 diamantes
+                </div>
+                <button type="button" id="complete-activity" class="button button--primary" aria-describedby="activity-title">
+                  <span class="glyph glyph--check" aria-hidden="true"></span>
+                  <span data-completion-label>Concluir em dupla</span>
+                </button>
+              </div>
+              <div class="activity-photo">
+                <img id="activity-image" src="/assets/cozinha.png" alt="Casal preparando uma refeição na cozinha" width="1024" height="1024" fetchpriority="high">
+              </div>
+            </section>
+
+            <section class="card individual-card" aria-labelledby="individual-title">
+              <p class="section-kicker">Desafio individual</p>
+              <h2 id="individual-title"></h2>
+              <p id="individual-description" class="individual-description"></p>
+              <div class="activity-meta">
+                <span class="glyph glyph--time" aria-hidden="true"></span>
+                <span id="individual-duration"></span>
+              </div>
+              <button type="button" id="complete-individual" class="button button--secondary" aria-describedby="individual-title">
+                <span class="glyph glyph--check" aria-hidden="true"></span>
+                <span data-completion-label>Concluir meu desafio</span>
+              </button>
+              <p id="individual-streak" class="individual-streak" hidden></p>
+            </section>
+
+            <section class="card rhythm" aria-labelledby="rhythm-title">
+              <h2 id="rhythm-title">O ritmo de vocês</h2>
+              <dl class="progress-stats">
+                <div>
+                  <dt><span class="gem" aria-hidden="true"></span> Diamantes</dt>
+                  <dd id="diamond-count">0</dd>
+                </div>
+                <div>
+                  <dt><span class="glyph glyph--spark" aria-hidden="true"></span> Dias seguidos</dt>
+                  <dd id="streak-count">0</dd>
+                </div>
+              </dl>
+              <h3 class="week-heading">Esta semana</h3>
+              <ul id="week-list" class="week-list" aria-label="Desafios concluídos nesta semana"></ul>
+            </section>
+
+            <section class="card upcoming" aria-labelledby="upcoming-title">
+              <div class="card-heading">
+                <h2 id="upcoming-title">Próximos compromissos</h2>
+                <button type="button" class="text-button" data-view="agenda">Ver agenda <span aria-hidden="true">→</span></button>
+              </div>
+              <ul id="upcoming-events" class="content-list"></ul>
+            </section>
+
+            <section class="card journal-preview" aria-labelledby="journal-preview-title">
+              <div class="journal-preview-icon" aria-hidden="true"><span class="glyph glyph--book"></span></div>
+              <h2 id="journal-preview-title">Seu diário</h2>
+              <p>Suas anotações ficam visíveis apenas para você.</p>
+              <button type="button" class="text-button" data-view="journal">Abrir diário <span aria-hidden="true">→</span></button>
+            </section>
+
+            <details class="card challenge-library" id="duo-challenge-library">
+              <summary id="duo-library-title">Ver desafios em dupla</summary>
+              <ul id="duo-challenge-list" class="content-list" aria-label="Variações de desafios em dupla"></ul>
+            </details>
+          </div>
+        </section>
+
+        <section id="messages" data-screen="messages" aria-labelledby="messages-title" hidden>
+          <div class="view-heading">
+            <div>
+              <h1 id="messages-title">Recados</h1>
+            </div>
+            <button type="button" id="new-message" class="button button--primary" hidden><span class="glyph glyph--plus" aria-hidden="true"></span> Novo recado</button>
+          </div>
+          <p id="messages-unavailable" class="empty-state">Vincule sua dupla pelo convite para enviar e receber recados.</p>
+          <section class="card list-card message-history" id="message-history" aria-labelledby="message-history-title" hidden>
+            <h2 id="message-history-title">Enviados e recebidos</h2>
+            <ul id="messages-list" class="content-list"></ul>
+          </section>
+        </section>
+
+        <section id="agenda" data-screen="agenda" aria-labelledby="agenda-title" hidden>
+          <div class="view-heading">
+            <div>
+              <h1 id="agenda-title">Agenda</h1>
+              <p>Organizem os compromissos que precisam acompanhar juntos.</p>
+            </div>
+            <button type="button" id="new-event" class="button button--primary"><span class="glyph glyph--plus" aria-hidden="true"></span> Novo compromisso</button>
+          </div>
+          <section class="card list-card" aria-labelledby="events-title">
+            <h2 id="events-title">Compromissos</h2>
+            <ul id="events-list" class="content-list"></ul>
+          </section>
+        </section>
+
+        <section id="journal" data-screen="journal" aria-labelledby="journal-title" hidden>
+          <div class="view-heading">
+            <div>
+              <h1 id="journal-title">Diário</h1>
+              <p>Suas anotações ficam visíveis apenas para você.</p>
+            </div>
+            <button type="button" id="new-note" class="button button--primary"><span class="glyph glyph--plus" aria-hidden="true"></span> Nova anotação</button>
+          </div>
+          <section class="card list-card" aria-labelledby="notes-title">
+            <h2 id="notes-title">Anotações</h2>
+            <ul id="journal-list" class="content-list"></ul>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Menu principal">
+    <button class="nav-link" type="button" data-view="home" aria-current="page" aria-controls="home">
+      <span class="glyph glyph--home" aria-hidden="true"></span> Hoje
+    </button>
+    <button class="nav-link" type="button" data-view="agenda" aria-controls="agenda">
+      <span class="glyph glyph--calendar" aria-hidden="true"></span> Agenda
+    </button>
+    <button class="nav-link" type="button" data-view="messages" aria-controls="messages">
+      <span class="glyph glyph--envelope" aria-hidden="true"></span> Recados <span class="nav-badge" data-unread-messages aria-hidden="true" hidden></span>
+    </button>
+    <button class="nav-link" type="button" data-view="journal" aria-controls="journal">
+      <span class="glyph glyph--book" aria-hidden="true"></span> Diário
+    </button>
+  </nav>
+
+  <div id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="auth-dialog" class="dialog dialog--wide" aria-labelledby="auth-title">
+    <div class="dialog-heading">
+      <h2 id="auth-title">O espaço de vocês</h2>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Fechar" title="Fechar">×</button>
+    </div>
+    <div class="auth-grid">
+      <form id="auth-create" novalidate>
+        <h3>Criar espaço</h3>
+        <p>Depois de criar, compartilhe o código com sua dupla.</p>
+        <label>Seu nome<input name="name" type="text" maxlength="40" autocomplete="given-name" required></label>
+        <button type="submit" class="button button--primary">Criar espaço</button>
+      </form>
+      <form id="auth-join" novalidate>
+        <h3>Entrar com código</h3>
+        <p>Use o código de convite que sua dupla enviou.</p>
+        <label>Seu nome<input name="name" type="text" maxlength="40" autocomplete="given-name" required></label>
+        <label>Código de convite<input name="code" type="text" maxlength="80" autocapitalize="characters" autocomplete="off" spellcheck="false" required></label>
+        <button type="submit" class="button button--secondary">Entrar</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="invite-dialog" class="dialog" aria-labelledby="invite-title">
+    <div class="dialog-heading">
+      <h2 id="invite-title">Convidar sua dupla</h2>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Fechar" title="Fechar">×</button>
+    </div>
+    <p id="invite-description">Compartilhe esse código com a pessoa que vai usar a agenda e fazer os desafios com você.</p>
+    <output id="invite-code" class="invite-code" aria-label="Código de convite"></output>
+    <button type="button" id="copy-code" class="button button--primary">Copiar código</button>
+  </dialog>
+
+  <dialog id="event-dialog" class="dialog" aria-labelledby="event-title">
+    <div class="dialog-heading">
+      <h2 id="event-title">Novo compromisso</h2>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Fechar" title="Fechar">×</button>
+    </div>
+    <form id="event-form" class="form-grid">
+      <label>Título<input name="title" type="text" maxlength="100" placeholder="Ex.: Consulta às 15h" required></label>
+      <div class="fields-row">
+        <label>Data<input name="date" type="date" required></label>
+        <label>Hora <span class="optional">(opcional)</span><input name="time" type="time"></label>
+      </div>
+      <label>Detalhes <span class="optional">(opcional)</span><textarea name="notes" rows="3" maxlength="600"></textarea></label>
+      <button type="submit" class="button button--primary">Salvar compromisso</button>
+    </form>
+  </dialog>
+
+  <dialog id="journal-dialog" class="dialog" aria-labelledby="journal-dialog-title">
+    <div class="dialog-heading">
+      <h2 id="journal-dialog-title">Nova anotação</h2>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Fechar" title="Fechar">×</button>
+    </div>
+    <form id="journal-form" class="form-grid">
+      <label>O que você gostaria de registrar?<textarea name="text" rows="6" maxlength="3000" required></textarea></label>
+      <button type="submit" class="button button--primary">Salvar anotação</button>
+    </form>
+  </dialog>
+
+  <dialog id="message-dialog" class="dialog" aria-labelledby="message-dialog-title">
+    <div class="dialog-heading">
+      <h2 id="message-dialog-title">Novo recado</h2>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Fechar" title="Fechar">×</button>
+    </div>
+    <form id="message-form" class="form-grid">
+      <label>Tipo de recado<select name="kind" required></select></label>
+      <label>Mensagem<textarea name="text" rows="4" required placeholder="Escreva algo para sua dupla"></textarea></label>
+      <button type="submit" class="button button--primary">Enviar recado</button>
+    </form>
+  </dialog>
+
+  <noscript><p class="notice">Ative o JavaScript para usar o Entre Nós.</p></noscript>
+</body>
+</html>
