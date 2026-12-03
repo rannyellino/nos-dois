@@ -35,7 +35,7 @@
 
 ## 6. Fechamento
 
-- [ ] 6.1 `README.md`: dependência `url_launcher`, como configurar o Google no painel de cada ambiente, redirect de produção e teste no emulador com `adb reverse` + `PB_URL=http://127.0.0.1:8090`
+- [x] 6.1 `README.md`: dependência `url_launcher`, como configurar o Google no painel de cada ambiente, redirect de produção e teste no emulador com `adb reverse` + `PB_URL=http://127.0.0.1:8090`
 - [ ] 6.2 Suítes completas: `flutter analyze`, `flutter test` e `python tests/smoke_test.py` sem erro
 - [ ] 6.3 Prévia no navegador (`flutter run -d chrome`), nos temas claro e escuro: página inicial, cadastro por e-mail e "Sobre você" na moldura de celular, prontos para apresentar
 - [ ] 6.4 Conferência manual no emulador Android, nos temas claro e escuro: página inicial, cadastro por e-mail, login com Google de ponta a ponta, "Sobre você" até a tela do casal, teclado sem cobrir campo
