@@ -1,10 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pocketbase/pocketbase.dart';
 
+import 'core/phone_frame.dart';
 import 'core/theme.dart';
-import 'features/auth/auth_screen.dart';
+import 'features/auth/auth_service.dart';
+import 'features/auth/welcome_screen.dart';
 import 'features/couple/couple_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/profile/about_you_screen.dart';
+import 'features/profile/profile_service.dart';
 
 class NosDoisApp extends StatelessWidget {
   const NosDoisApp({super.key, required this.pb});
@@ -18,12 +23,14 @@ class NosDoisApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      // No navegador o app é só prévia do visual mobile: aparece numa moldura de celular.
+      builder: kIsWeb ? (context, child) => PhoneFrame(child: child!) : null,
       home: _Gate(pb: pb),
     );
   }
 }
 
-/// Decide a tela pelo estado da sessão: sem login -> entrar; sem casal -> criar/entrar no casal; senão o app.
+/// Troca a tela da raiz sozinho quando a sessão muda (entrar, completar o perfil, formar o casal, sair).
 class _Gate extends StatelessWidget {
   const _Gate({required this.pb});
 
@@ -34,10 +41,18 @@ class _Gate extends StatelessWidget {
     return StreamBuilder<AuthStoreEvent>(
       stream: pb.authStore.onChange,
       builder: (context, _) {
-        final record = pb.authStore.record;
-        if (!pb.authStore.isValid || record == null) return AuthScreen(pb: pb);
-        if (record.getStringValue('couple').isEmpty) return CoupleScreen(pb: pb);
-        return HomeScreen(pb: pb);
+        final user = pb.authStore.record;
+        return switch (nextStep(signedIn: pb.authStore.isValid, user: user)) {
+          AppStep.welcome => WelcomeScreen(auth: AuthService(pb)),
+          AppStep.aboutYou => AboutYouScreen(
+              key: ValueKey(user!.id),
+              service: ProfileService(pb),
+              initialName: user.getStringValue('name'),
+              onSignOut: pb.authStore.clear,
+            ),
+          AppStep.couple => CoupleScreen(pb: pb),
+          AppStep.home => HomeScreen(pb: pb),
+        };
       },
     );
   }
