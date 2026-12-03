@@ -61,9 +61,14 @@ quando o Google redireciona para `/api/oauth2-redirect`. Não há segredo no app
 Google são configurados no painel de cada ambiente (dev e VPS), nunca na migration, porque migration vai para o git.
 Alternativa descartada: `google_sign_in` nativo + hook que valida o `id_token`, que é mais trabalho, um segredo a mais
 de configurar por plataforma e regra de servidor nova para manter.
-- Antes de codar, conferir na doc da 0.40.6: nomes exatos de `oauth2.mappedFields`, e o que acontece quando o e-mail
-  do Google já tem conta de e-mail/senha (vincula na mesma conta ou recusa). O comportamento encontrado vai para o
-  README e para o smoke test, se testável.
+- **Conferido na 0.40.6** (`pb_data/types.d.ts` e `apis/record_auth_with_oauth2.go` da tag): `oauth2` tem `enabled`,
+  `providers` e `mappedFields` (`id`, `name`, `username`, `avatarURL`). A conta nova do Google é criada por um POST
+  interno na rota normal de criação, então passa pela `createRule` e pelo `onRecordCreateRequest` (o hook de perfil
+  roda e não atrapalha: só chegam nome e avatar). **Se o e-mail do Google já tem conta, o PocketBase vincula à mesma
+  conta**; se essa conta não estava verificada (o caso de todo cadastro por e-mail aqui, sem verificação), ele troca a
+  senha por uma aleatória e marca o e-mail como verificado, para impedir que alguém crie conta antes com o e-mail de
+  outra pessoa. Consequência aceita: quem criou conta por e-mail e depois entra com Google passa a entrar só pelo
+  Google. Vai para o README.
 
 **6. Google só no Android por enquanto.** `defaultTargetPlatform == TargetPlatform.android` decide se o botão
 aparece. A App Store exige "Entrar com Apple" junto; quando ele existir, a condição sai.

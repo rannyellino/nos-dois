@@ -6,11 +6,11 @@
 
 ## 1. Conferência na doc do PocketBase 0.40.6
 
-- [ ] 1.1 Conferir na doc da versão fixada: configuração de `oauth2` (`enabled`, `mappedFields`) por migration, se a criação por OAuth2 passa por `onRecordCreateRequest`, e o que acontece quando o e-mail do Google já tem conta de senha; registrar o que foi encontrado no `design.md` (decisão 5) antes de seguir
+- [x] 1.1 Conferir na doc da versão fixada: configuração de `oauth2` (`enabled`, `mappedFields`) por migration, se a criação por OAuth2 passa por `onRecordCreateRequest`, e o que acontece quando o e-mail do Google já tem conta de senha; registrar o que foi encontrado no `design.md` (decisão 5) antes de seguir
 
 ## 2. Schema e regras de perfil (backend)
 
-- [ ] 2.1 Migration nova: `users.together_since`, `children`, `state` (27 UFs), `city`, `profession`, `declined`; `couples.together_since`; `users.oauth2.enabled` e `mappedFields` (sem credenciais); verificar com `./pocketbase migrate up`, `migrate down 1` e `up` de novo sem erro, e o smoke test atual passando
+- [x] 2.1 Migration nova: `users.together_since`, `children`, `state` (27 UFs), `city`, `profession`, `declined`; `couples.together_since`; `users.oauth2.enabled` e `mappedFields` (sem credenciais); verificar com `./pocketbase migrate up`, `migrate down 1` e `up` de novo sem erro, e o smoke test atual passando
 - [ ] 2.2 `validateProfile` em `pb_hooks/lib/nd.js` + `pb_hooks/profile.pb.js` (create e update de `users`); casos no smoke test: mês futuro recusado, "2020-13" recusado, mês atual aceito, 1949-12 recusado, cidade sem estado recusada, estado "XX" recusado, profissão + `declined: profession` recusado, `declined` com campo vazio aceito
 - [ ] 2.3 Casos no smoke test de visibilidade e escrita: conta de fora recebe 404 ao ler o perfil, parceiro lê os campos novos, parceiro não altera a profissão do outro
 - [ ] 2.4 `couples.pb.js`: `create` copia `together_since` de quem cria; `join` copia de quem entra só se o casal estiver sem data; casos no smoke test para os quatro cenários de `vinculo-do-casal`
