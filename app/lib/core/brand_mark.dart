@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Símbolo da marca (dois laços entrelaçados num quadrado coral suave), desenhado no próprio app para acompanhar o
 /// tema claro/escuro sem depender de imagem ou pacote de SVG.

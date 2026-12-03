@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Moldura de celular para a prévia no navegador: o produto é Android/iOS, e a web serve só para ver e apresentar o
 /// visual mobile. Em tela estreita (o próprio celular) a moldura some e o app ocupa a tela.

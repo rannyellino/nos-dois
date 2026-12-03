@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tokens da marca (paleta do protótipo web: ameixa, coral e creme). Só este arquivo usa as cores cruas; os widgets
 /// leem `Theme.of(context).colorScheme`.

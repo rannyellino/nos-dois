@@ -16,6 +16,7 @@ dependencies:
   image_picker: ^1.2.4
   # Abre a tela de login do Google no navegador (OAuth2 do PocketBase).
   url_launcher: ^6.3.1
+  material_ui: ^1.12.0
 
 dev_dependencies:
   flutter_test:

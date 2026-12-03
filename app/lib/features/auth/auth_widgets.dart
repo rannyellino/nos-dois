@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Coluna centralizada com largura de leitura confortável (celular grande e tablet não esticam o formulário).
 class AuthBody extends StatelessWidget {
