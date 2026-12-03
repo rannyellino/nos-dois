@@ -14,6 +14,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   # Já redimensiona e comprime na captura (maxWidth/imageQuality), sem pacote extra de compressão.
   image_picker: ^1.2.4
+  # Abre a tela de login do Google no navegador (OAuth2 do PocketBase).
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +24,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Fontes da marca dentro do app (licença OFL ao lado): nada é baixado da internet na abertura.
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
+    - family: Instrument Serif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-Regular.ttf
