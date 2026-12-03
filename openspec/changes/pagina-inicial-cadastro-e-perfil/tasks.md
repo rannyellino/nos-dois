@@ -11,9 +11,9 @@
 ## 2. Schema e regras de perfil (backend)
 
 - [x] 2.1 Migration nova: `users.together_since`, `children`, `state` (27 UFs), `city`, `profession`, `declined`; `couples.together_since`; `users.oauth2.enabled` e `mappedFields` (sem credenciais); verificar com `./pocketbase migrate up`, `migrate down 1` e `up` de novo sem erro, e o smoke test atual passando
-- [ ] 2.2 `validateProfile` em `pb_hooks/lib/nd.js` + `pb_hooks/profile.pb.js` (create e update de `users`); casos no smoke test: mês futuro recusado, "2020-13" recusado, mês atual aceito, 1949-12 recusado, cidade sem estado recusada, estado "XX" recusado, profissão + `declined: profession` recusado, `declined` com campo vazio aceito
-- [ ] 2.3 Casos no smoke test de visibilidade e escrita: conta de fora recebe 404 ao ler o perfil, parceiro lê os campos novos, parceiro não altera a profissão do outro
-- [ ] 2.4 `couples.pb.js`: `create` copia `together_since` de quem cria; `join` copia de quem entra só se o casal estiver sem data; casos no smoke test para os quatro cenários de `vinculo-do-casal`
+- [x] 2.2 `validateProfile` em `pb_hooks/lib/nd.js` + `pb_hooks/profile.pb.js` (create e update de `users`); casos no smoke test: mês futuro recusado, "2020-13" recusado, mês atual aceito, 1949-12 recusado, cidade sem estado recusada, estado "XX" recusado, profissão + `declined: profession` recusado, `declined` com campo vazio aceito
+- [x] 2.3 Casos no smoke test de visibilidade e escrita: conta de fora recebe 404 ao ler o perfil, parceiro lê os campos novos, parceiro não altera a profissão do outro
+- [x] 2.4 `couples.pb.js`: `create` copia `together_since` de quem cria; `join` copia de quem entra só se o casal estiver sem data; casos no smoke test para os quatro cenários de `vinculo-do-casal`
 
 ## 3. Identidade visual (app)
 

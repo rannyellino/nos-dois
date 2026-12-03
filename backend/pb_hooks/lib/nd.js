@@ -86,6 +86,34 @@ function pickActivity(app, coupleId, slot, members) {
   return best[Math.floor(Math.random() * best.length)];
 }
 
+// Mês mais antigo aceito para "desde quando estão juntos".
+const MIN_TOGETHER_SINCE = "1950-01";
+// Cada item de "prefiro não dizer" e os campos que precisam ficar vazios com ele.
+const DECLINED_FIELDS = { children: ["children"], location: ["state", "city"], profession: ["profession"] };
+
+/**
+ * Confere o perfil já com os dados da requisição aplicados. `currentMonth` = "YYYY-MM" de hoje no horário de
+ * Brasília. Devolve a mensagem de erro ou null. Formato e valores de select o próprio schema já recusa.
+ */
+function validateProfile(record, currentMonth) {
+  const since = record.getString("together_since");
+  // Comparação de texto funciona porque "YYYY-MM" ordena como data.
+  if (since && (since < MIN_TOGETHER_SINCE || since > currentMonth)) {
+    return "Escolha um mês entre 1950 e o mês atual.";
+  }
+  if (record.getString("city") && !record.getString("state")) {
+    return "Escolha o estado antes da cidade.";
+  }
+  for (const item of record.getStringSlice("declined")) {
+    for (const field of DECLINED_FIELDS[item] || []) {
+      if (record.getString(field)) {
+        return "Esse dado está marcado como \"prefiro não dizer\". Tire a marcação para preencher.";
+      }
+    }
+  }
+  return null;
+}
+
 function serializeCoupleActivity(ca, activity) {
   return {
     id: ca.id,
@@ -112,4 +140,5 @@ module.exports = {
   generateCode,
   pickActivity,
   serializeCoupleActivity,
+  validateProfile,
 };

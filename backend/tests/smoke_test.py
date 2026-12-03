@@ -5,6 +5,7 @@ Cria usuários descartáveis com e-mail aleatório; nunca rodar contra produçã
 """
 
 import base64
+import datetime
 import json
 import sys
 import urllib.error
@@ -137,6 +138,77 @@ st, r = call("GET", "/api/collections/users/records", duda)
 check("usuário sem casal só vê a si mesmo", st == 200 and r["totalItems"] == 1, (st, r))
 st, r = call("GET", "/api/collections/users/records", ana)
 check("usuária vê a si e à parceira", st == 200 and r["totalItems"] == 2, (st, r))
+
+# --- Perfil "Sobre você" (validação no servidor) ---
+now_br = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)
+this_month = now_br.strftime("%Y-%m")
+next_month = (now_br.replace(day=1) + datetime.timedelta(days=32)).strftime("%Y-%m")
+ana_url = f"/api/collections/users/records/{ana_id}"
+
+
+def ana_profile():
+    return call("GET", ana_url, ana)[1]
+
+
+st, r = call("PATCH", ana_url, ana, {"together_since": "2018-05"})
+check("perfil aceita mês passado", st == 200 and r["together_since"] == "2018-05", (st, r))
+for bad, label in ((next_month, "mês futuro"), ("2020-13", "mês 13"), ("ontem", "texto livre"), ("1949-12", "antes de 1950")):
+    st, r = call("PATCH", ana_url, ana, {"together_since": bad})
+    check(f"perfil recusa {label} e não muda", st == 400 and ana_profile()["together_since"] == "2018-05", (st, r))
+st, r = call("PATCH", ana_url, ana, {"together_since": this_month})
+check("perfil aceita o mês atual", st == 200 and r["together_since"] == this_month, (st, r))
+st, r = call("PATCH", ana_url, ana, {"together_since": "1950-01"})
+check("perfil aceita 1950-01", st == 200, (st, r))
+st, r = call("PATCH", ana_url, ana, {"city": "Recife"})
+check("cidade sem estado é recusada", st == 400, (st, r))
+st, r = call("PATCH", ana_url, ana, {"state": "XX"})
+check("estado inexistente é recusado", st == 400, (st, r))
+st, r = call("PATCH", ana_url, ana, {"state": "PE", "city": "Recife", "children": "no"})
+check("estado + cidade + filhos aceitos", st == 200 and r["city"] == "Recife", (st, r))
+st, r = call("PATCH", ana_url, ana, {"profession": "Designer", "declined": ["profession"]})
+check("profissão + prefiro não dizer é recusado", st == 400, (st, r))
+st, r = call("PATCH", ana_url, ana, {"profession": "", "declined": ["profession"]})
+check("prefiro não dizer com campo vazio é aceito", st == 200 and r["declined"] == ["profession"], (st, r))
+st, r = call("PATCH", ana_url, ana, {"declined": ["profession", "location"]})
+check("prefiro não dizer com estado preenchido é recusado", st == 400, (st, r))
+st, r = call("POST", "/api/collections/users/records", body={
+    "email": f"futuro-{uuid.uuid4().hex[:8]}@teste.local", "password": "senha-de-teste-123",
+    "passwordConfirm": "senha-de-teste-123", "name": "Futuro", "together_since": next_month,
+})
+check("cadastro com mês futuro é recusado", st == 400, (st, r))
+
+# --- Quem vê e quem altera o perfil ---
+st, r = call("GET", ana_url, duda)
+check("conta de fora não lê o perfil (404)", st == 404, (st, r))
+st, r = call("GET", ana_url, bia)
+check("parceira lê os campos novos do perfil", st == 200 and r.get("city") == "Recife" and "declined" in r, (st, r))
+st, r = call("PATCH", ana_url, bia, {"profession": "Intrusa"})
+check("parceira não altera o perfil da outra", st in (403, 404) and ana_profile()["profession"] == "", (st, r))
+
+
+# --- "Juntos desde" do casal ---
+def user_since(name, since):
+    token, uid = new_user(name)
+    if since:
+        st, r = call("PATCH", f"/api/collections/users/records/{uid}", token, {"together_since": since})
+        assert st == 200, (st, r)
+    return token
+
+
+def couple_since(token, couple_id):
+    return call("GET", f"/api/collections/couples/records/{couple_id}", token)[1].get("together_since")
+
+
+for label, first, second, expected in (
+    ("casal fica com a data de quem cria", "2019-04", "2020-01", "2019-04"),
+    ("quem entra completa a data que faltava", "", "2021-08", "2021-08"),
+    ("sem data dos dois, casal fica sem data", "", "", ""),
+):
+    t1, t2 = user_since("e1", first), user_since("e2", second)
+    st, c = call("POST", "/api/nd/couple/create", t1)
+    created = couple_since(t1, c["id"])
+    st, r = call("POST", "/api/nd/couple/join", t2, {"code": c["invite_code"]})
+    check(label, st == 200 and created == first and couple_since(t2, c["id"]) == expected, (st, created, couple_since(t2, c["id"])))
 
 print()
 print(f"{len(failures)} falha(s)" if failures else "Tudo certo.")

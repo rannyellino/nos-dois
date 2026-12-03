@@ -15,6 +15,8 @@ routerAdd("POST", "/api/nd/couple/create", (e) => {
     }
     const couple = new Record(tx.findCollectionByNameOrId("couples"));
     couple.set("members", [user.id]);
+    // "Juntos desde" do casal começa com o de quem cria (vazio = data não informada).
+    couple.set("together_since", user.getString("together_since"));
     // Colisão de código é rara (32^6); tenta de novo algumas vezes antes de desistir.
     for (let attempt = 0; ; attempt++) {
       couple.set("invite_code", nd.generateCode());
@@ -59,6 +61,10 @@ routerAdd("POST", "/api/nd/couple/join", (e) => {
       throw new BadRequestError("Esse casal já está completo.");
     }
     couple.set("members", members.concat([user.id]));
+    // Quem entra só completa a data se o casal ainda não tiver; nunca substitui a de quem criou.
+    if (!couple.getString("together_since")) {
+      couple.set("together_since", user.getString("together_since"));
+    }
     tx.save(couple);
     user.set("couple", couple.id);
     tx.save(user);
