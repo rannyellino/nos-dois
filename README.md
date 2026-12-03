@@ -46,6 +46,23 @@ Teste de ponta a ponta das regras, com o `serve` rodando (em outro terminal):
 python tests/smoke_test.py
 ```
 
+No Windows o PocketBase não recarrega `pb_hooks/` sozinho: depois de mudar um hook, pare e suba o `serve` de novo.
+
+#### Login com Google (opcional no dev)
+
+O app usa o OAuth2 do próprio PocketBase. As credenciais **não** ficam no git: cada ambiente configura as suas.
+
+1. No Google Cloud Console, crie um cliente OAuth do tipo "Aplicativo da Web" e cadastre o redirect
+   `http://127.0.0.1:8090/api/oauth2-redirect` (dev) ou `https://<domínio>/api/oauth2-redirect` (produção).
+2. No painel do PocketBase (`/_/` → coleção `users` → Options → OAuth2), ative o provedor Google com o Client ID e o
+   Client secret.
+3. Para testar no emulador Android, o Google só aceita `127.0.0.1` em http: rode `adb reverse tcp:8090 tcp:8090` e
+   use `--dart-define=PB_URL=http://127.0.0.1:8090`.
+
+Se o e-mail do Google já tem conta criada por e-mail e senha, o PocketBase entra na mesma conta e troca a senha por
+uma aleatória (proteção contra alguém criar conta antes com o e-mail de outra pessoa). Daí em diante essa pessoa
+entra pelo Google. O botão "Continuar com Google" só aparece no Android até existir "Entrar com Apple".
+
 ### App
 
 Na primeira vez, gere as pastas nativas (não mexe em `lib/` nem no `pubspec.yaml`):
@@ -56,7 +73,8 @@ flutter create --org br.com.nosdois --project-name nos_dois --platforms android,
 flutter pub get
 ```
 
-Depois do `flutter create`, ajuste os arquivos nativos:
+As pastas `android/`, `ios/` e `web/` já estão no repositório; o `flutter create` acima só é preciso se faltarem.
+Nesse caso, refaça os ajustes nativos:
 
 - `android/app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.INTERNET"/>`.
 - `android/app/src/debug/AndroidManifest.xml`: `android:usesCleartextTraffic="true"` no `<application>` (só no
