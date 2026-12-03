@@ -28,7 +28,8 @@ teste seja escrito antes do código.
 | Backend | `python tests/smoke_test.py` (de `backend/`, com `./pocketbase serve` rodando) | antes de todo commit do backend | API rules, rotas e hooks de ponta a ponta |
 | Testes do app | `flutter test` (de `app/`) | antes de todo commit do app | regras em serviços e modelos (`lib/features/*/`) |
 | Análise do app | `flutter analyze` (de `app/`) | antes de todo commit do app | `flutter_lints` sem aviso |
-| Tela | `flutter run` no emulador, nos dois temas | quando a tela mudar | layout no celular, contraste, teclado, toque ≥ 48 dp |
+| Prévia da tela | `flutter run -d chrome` (moldura de celular) | primeiro, a cada tela nova ou alterada | visual mobile nos dois temas, para observar e apresentar |
+| Tela | `flutter run` no emulador, nos dois temas | antes de dar a tela por pronta | layout no celular, contraste, teclado, toque ≥ 48 dp, recursos do aparelho |
 
 Na dúvida, a regra fica no servidor (hook do PocketBase) e ganha caso no smoke test: o app pode ser modificado, o
 servidor é a fonte da verdade. Testes nunca chamam serviço real (FCM, R2, e-mail) nem o PocketBase de produção.

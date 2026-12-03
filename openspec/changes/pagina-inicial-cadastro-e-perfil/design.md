@@ -110,6 +110,15 @@ completude ficam em `ProfileService`, fora do widget.
 `friendlyError`, que ganha "e-mail ou senha incorretos" para o 400 do login e "esse e-mail já tem conta" para o
 `validation_not_unique` do cadastro.
 
+**14. Prévia no navegador em moldura de celular.** Regra do projeto: tela nova começa pelo `flutter run -d chrome`.
+O app gera a plataforma `web` e, só quando `kIsWeb`, `main.dart` envolve o `MaterialApp` num `PhoneFrame` (largura
+fixa de 390 × 844 dp, centralizado, cantos arredondados, fundo neutro em volta) para o navegador mostrar o visual
+mobile, inclusive em tela cheia para apresentar. Em telas estreitas (largura < 500) a moldura some e o app ocupa a
+tela. Sem `kIsWeb` nada muda. Consequências: `AppConfig.pbUrl` passa a ter padrão `http://127.0.0.1:8090` no
+navegador; o botão do Google segue a regra "só Android" (`!kIsWeb && android`), então não aparece na prévia; no
+navegador o `flutter_secure_storage` guarda a sessão de forma mais fraca (localStorage cifrado), aceitável porque a
+web não é publicada. Nenhum pacote usado pelo app depende de `dart:io`, então o build web funciona sem condicional.
+
 ## Risks / Trade-offs
 
 - **Google não aceita redirect HTTP fora de `localhost`.** No emulador o app fala com `10.0.2.2:8090`, que o Google

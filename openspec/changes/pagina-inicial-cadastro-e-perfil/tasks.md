@@ -1,5 +1,9 @@
 # Tasks
 
+## 0. Prévia no navegador
+
+- [ ] 0.1 Gerar as plataformas (`flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios,web .`), `AppConfig.pbUrl` com padrão `127.0.0.1` no navegador e `PhoneFrame` em `lib/core/` aplicado só quando `kIsWeb`; teste de widget: moldura de 390 de largura em tela larga e sem moldura em tela estreita; `flutter run -d chrome` abre o app na moldura
+
 ## 1. Conferência na doc do PocketBase 0.40.6
 
 - [ ] 1.1 Conferir na doc da versão fixada: configuração de `oauth2` (`enabled`, `mappedFields`) por migration, se a criação por OAuth2 passa por `onRecordCreateRequest`, e o que acontece quando o e-mail do Google já tem conta de senha; registrar o que foi encontrado no `design.md` (decisão 5) antes de seguir
@@ -33,7 +37,8 @@
 
 - [ ] 6.1 `README.md`: dependência `url_launcher`, como configurar o Google no painel de cada ambiente, redirect de produção e teste no emulador com `adb reverse` + `PB_URL=http://127.0.0.1:8090`
 - [ ] 6.2 Suítes completas: `flutter analyze`, `flutter test` e `python tests/smoke_test.py` sem erro
-- [ ] 6.3 Conferência manual no emulador Android, nos temas claro e escuro: página inicial, cadastro por e-mail, login com Google de ponta a ponta, "Sobre você" até a tela do casal, teclado sem cobrir campo
+- [ ] 6.3 Prévia no navegador (`flutter run -d chrome`), nos temas claro e escuro: página inicial, cadastro por e-mail e "Sobre você" na moldura de celular, prontos para apresentar
+- [ ] 6.4 Conferência manual no emulador Android, nos temas claro e escuro: página inicial, cadastro por e-mail, login com Google de ponta a ponta, "Sobre você" até a tela do casal, teclado sem cobrir campo
 
 ## Workflow follow-up
 

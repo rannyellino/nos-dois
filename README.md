@@ -52,7 +52,7 @@ Na primeira vez, gere as pastas nativas (não mexe em `lib/` nem no `pubspec.yam
 
 ```bash
 cd app
-flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios .
+flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios,web .
 flutter pub get
 ```
 
@@ -67,6 +67,7 @@ Depois do `flutter create`, ajuste os arquivos nativos:
 Rodar e testar:
 
 ```bash
+flutter run -d chrome --dart-define=PB_URL=http://127.0.0.1:8090  # prévia no navegador (moldura de celular, só para ver/apresentar)
 flutter run --dart-define=PB_URL=http://10.0.2.2:8090   # emulador Android (10.0.2.2 = esta máquina)
 flutter run --dart-define=PB_URL=http://127.0.0.1:8090  # simulador iOS
 flutter run --dart-define=PB_URL=http://<IP-do-PC>:8090 # celular físico na mesma rede (serve com --http=0.0.0.0:8090)

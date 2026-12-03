@@ -67,6 +67,7 @@ python tests/smoke_test.py              # com o serve rodando: regras de casal/f
 
 # App (de app/)
 flutter pub get
+flutter run -d chrome --dart-define=PB_URL=http://127.0.0.1:8090  # prévia no navegador, em moldura de celular
 flutter run --dart-define=PB_URL=http://10.0.2.2:8090   # emulador Android -> PB local (simulador iOS: 127.0.0.1)
 flutter analyze                                          # antes de todo commit do app
 flutter test                                             # suíte inteira antes de todo commit do app
@@ -75,7 +76,7 @@ flutter test --plain-name "nome do teste"                # um teste
 ```
 
 Ambiente novo: `backend/`: rodar o script do binário e `./pocketbase superuser upsert <email> <senha>`. `app/`: se
-`android/`/`ios/` não existirem, gerar com `flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios .`
+`android/`/`ios/`/`web/` não existirem, gerar com `flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios,web .`
 (não sobrescreve `lib/` nem `pubspec.yaml`), depois `flutter pub get` e os ajustes nativos listados no `README.md`
 (INTERNET, cleartext só no debug, textos de câmera/galeria no iOS).
 
@@ -136,6 +137,9 @@ entrou), nunca vazio calado. Ação que cria registro não pode duplicar se repe
   conteúdo de resposta/foto.
 
 **App (front)**
+- **Tela nova ou alterada começa pelo navegador** (`flutter run -d chrome`): o app abre numa moldura de celular para
+  ver e apresentar o visual mobile antes do emulador. O navegador é só vitrine, não é alvo do produto: câmera,
+  armazenamento seguro, push e login com Google se conferem no emulador antes de dar a tela por pronta.
 - Celular primeiro: área de toque ≥ 48 dp, `SafeArea`, teclado não cobre campo; lista longa com `ListView.builder`
   paginada, nunca construir tudo de uma vez.
 - Modo claro e escuro pelo tema (`ColorScheme`/tokens em `lib/core/theme.dart`), nunca cor solta em widget; contraste
