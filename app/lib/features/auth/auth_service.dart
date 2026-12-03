@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config.dart';
 import '../../core/errors.dart';
 import '../profile/profile_service.dart';
 
@@ -35,16 +36,31 @@ class AuthCancelled implements Exception {
   const AuthCancelled();
 }
 
+/// Modo de teste: transforma qualquer digitação numa credencial que o servidor aceita, sempre do mesmo jeito (a mesma
+/// digitação entra de novo na mesma conta). Sem "@" vira `<texto>@teste.local`; senha curta é completada até 8.
+({String email, String password}) testCredentials(String email, String password) {
+  var e = email.trim().toLowerCase();
+  if (!e.contains('@') || e.startsWith('@') || e.endsWith('@')) {
+    final local = e.replaceAll(RegExp(r'[^a-z0-9._-]'), '');
+    e = '${local.isEmpty ? 'teste' : local}@teste.local';
+  }
+  return (email: e, password: password.padRight(8, '0'));
+}
+
 class AuthService {
-  AuthService(this.pb);
+  AuthService(this.pb, {this.testMode = AppConfig.testLogin});
 
   final PocketBase pb;
+
+  /// Ver [AppConfig.testLogin].
+  final bool testMode;
 
   static const wrongCredentials = 'E-mail ou senha incorretos.';
   static const emailTaken = 'Esse e-mail já tem conta. Toque em "Já tenho conta" para entrar.';
   static const googleUnavailable = 'O login com Google ainda não está disponível. Use o e-mail por enquanto.';
 
   Future<void> signUp({required String name, required String email, required String password}) async {
+    if (testMode) return _testEnter(email, password, name: name);
     try {
       await pb.collection('users').create(body: {
         'name': name.trim(),
@@ -60,8 +76,41 @@ class AuthService {
     await signIn(email: email, password: password);
   }
 
+  /// Modo de teste: entra se a conta existe; se não existe, cria e entra. Cadastro com e-mail que já tem conta também
+  /// só entra. A única recusa é e-mail existente com outra senha.
+  Future<void> _testEnter(String email, String password, {String? name}) async {
+    final c = testCredentials(email, password);
+    try {
+      await pb.collection('users').authWithPassword(c.email, c.password);
+      return;
+    } on ClientException catch (e) {
+      if (e.statusCode != 400) throw AuthFailure(friendlyError(e));
+    }
+    try {
+      final fallbackName = c.email.split('@').first;
+      await pb.collection('users').create(body: {
+        'name': (name?.trim().isNotEmpty ?? false) ? name!.trim() : fallbackName,
+        'email': c.email,
+        'password': c.password,
+        'passwordConfirm': c.password,
+      });
+    } on ClientException catch (e) {
+      final data = e.response['data'];
+      if (data is Map && data['email'] is Map) {
+        throw const AuthFailure('Esse e-mail já tem conta com outra senha.');
+      }
+      throw AuthFailure(friendlyError(e));
+    }
+    try {
+      await pb.collection('users').authWithPassword(c.email, c.password);
+    } on ClientException catch (e) {
+      throw AuthFailure(friendlyError(e));
+    }
+  }
+
   /// Mesma mensagem para e-mail sem conta e senha errada, para não revelar quem tem conta.
   Future<void> signIn({required String email, required String password}) async {
+    if (testMode) return _testEnter(email, password);
     try {
       await pb.collection('users').authWithPassword(email.trim(), password);
     } on ClientException catch (e) {

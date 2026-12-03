@@ -10,6 +10,10 @@ class AppConfig {
     return kIsWeb ? 'http://127.0.0.1:8090' : 'http://10.0.2.2:8090';
   }
 
+  /// Modo de teste (`--dart-define=ND_TEST_LOGIN=true`): qualquer e-mail e senha entram, e a conta é criada na hora
+  /// se não existir. Só no app; o servidor continua com as mesmas regras. Nunca usar em build de loja.
+  static const testLogin = bool.fromEnvironment('ND_TEST_LOGIN');
+
   /// Igual a MAX_PHOTOS_PER_DAY em backend/pb_hooks/lib/nd.js (o servidor é quem decide de verdade).
   static const maxPhotosPerDay = 3;
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand_mark.dart';
+import '../../core/config.dart';
 import 'auth_service.dart';
 import 'auth_widgets.dart';
 import 'sign_in_screen.dart';
@@ -112,6 +113,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> with WidgetsBindingObserv
           const _Point(icon: Icons.chat_bubble_outline, text: 'Perguntas para conversar sem pressa'),
           const _Point(icon: Icons.photo_camera_outlined, text: 'Até 3 fotos por dia no mural do casal'),
           const SizedBox(height: 32),
+          if (AppConfig.testLogin) ...[
+            Text(
+              'Modo de teste: qualquer e-mail e senha entram.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelLarge?.copyWith(color: scheme.secondary),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (_waitingGoogle)
             _WaitingGoogle(onCancel: _cancelGoogle)
           else ...[

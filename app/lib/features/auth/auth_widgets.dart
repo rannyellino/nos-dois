@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config.dart';
+
 /// Coluna centralizada com largura de leitura confortável (celular grande e tablet não esticam o formulário).
 class AuthBody extends StatelessWidget {
   const AuthBody({super.key, required this.children});
@@ -113,12 +115,14 @@ class _PasswordFieldState extends State<PasswordField> {
           onPressed: () => setState(() => _hidden = !_hidden),
         ),
       ),
-      validator: (v) => (v == null || v.length < 8) ? 'A senha precisa de pelo menos 8 caracteres.' : null,
+      validator: (v) =>
+          (!AppConfig.testLogin && (v == null || v.length < 8)) ? 'A senha precisa de pelo menos 8 caracteres.' : null,
     );
   }
 }
 
 String? validateEmail(String? v) {
+  if (AppConfig.testLogin) return null;
   final t = v?.trim() ?? '';
   return (t.isEmpty || !t.contains('@') || t.startsWith('@') || t.endsWith('@')) ? 'Digite um e-mail válido.' : null;
 }

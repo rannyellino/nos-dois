@@ -32,6 +32,36 @@ void main() {
     });
   });
 
+  group('modo de teste', () {
+    test('qualquer digitação vira credencial aceita, sempre igual', () {
+      expect(testCredentials('Ana', '1'), (email: 'ana@teste.local', password: '10000000'));
+      expect(testCredentials('', ''), (email: 'teste@teste.local', password: '00000000'));
+      expect(testCredentials(' Bia@x.com ', 'senha-longa'), (email: 'bia@x.com', password: 'senha-longa'));
+    });
+
+    test('conta inexistente é criada e entra', () async {
+      final paths = <String>[];
+      var authCalls = 0;
+      final pb = PocketBase('http://pb.test', httpClientFactory: () => MockClient((req) async {
+            paths.add(req.url.path);
+            if (req.url.path.endsWith('auth-with-password')) {
+              authCalls++;
+              if (authCalls == 1) {
+                return http.Response(jsonEncode({'data': {}, 'message': 'Failed to authenticate.', 'status': 400}), 400);
+              }
+              return http.Response(jsonEncode({'token': 't', 'record': {'id': 'u1', 'collectionName': 'users'}}), 200);
+            }
+            return http.Response(jsonEncode({'id': 'u1'}), 200);
+          }));
+      await AuthService(pb, testMode: true).signIn(email: 'ana', password: '1');
+      expect(paths, [
+        '/api/collections/users/auth-with-password',
+        '/api/collections/users/records',
+        '/api/collections/users/auth-with-password',
+      ]);
+    });
+  });
+
   group('AuthService', () {
     const failed = {'data': {}, 'message': 'Failed to authenticate.', 'status': 400};
 
