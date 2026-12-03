@@ -2,7 +2,7 @@
 
 ## 0. Prévia no navegador
 
-- [ ] 0.1 Gerar as plataformas (`flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios,web .`), `AppConfig.pbUrl` com padrão `127.0.0.1` no navegador e `PhoneFrame` em `lib/core/` aplicado só quando `kIsWeb`; teste de widget: moldura de 390 de largura em tela larga e sem moldura em tela estreita; `flutter run -d chrome` abre o app na moldura
+- [x] 0.1 Gerar as plataformas (`flutter create --org br.com.nosdois --project-name nos_dois --platforms android,ios,web .`), `AppConfig.pbUrl` com padrão `127.0.0.1` no navegador e `PhoneFrame` em `lib/core/` aplicado só quando `kIsWeb`; teste de widget: moldura de 390 de largura em tela larga e sem moldura em tela estreita; `flutter run -d chrome` abre o app na moldura
 
 ## 1. Conferência na doc do PocketBase 0.40.6
 
@@ -17,21 +17,21 @@
 
 ## 3. Identidade visual (app)
 
-- [ ] 3.1 Fontes DM Sans e Instrument Serif (com licenças OFL) em `app/assets/fonts/`, declaradas no `pubspec.yaml`; `flutter pub get` sem erro
-- [ ] 3.2 `core/theme.dart` com `ColorScheme` claro e escuro a partir dos tokens do protótipo, `TextTheme` com as duas fontes, botões, campos e cartões com raio e área de toque ≥ 48 dp; `test/core/theme_test.dart` medindo contraste ≥ 4,5:1 de cada par de texto/fundo nos dois temas, passando
-- [ ] 3.3 Widget `BrandMark` (`CustomPainter`, cores do tema, `Semantics` "Nós Dois"); teste de widget confere o rótulo de acessibilidade
+- [x] 3.1 Fontes DM Sans e Instrument Serif (com licenças OFL) em `app/assets/fonts/`, declaradas no `pubspec.yaml`; `flutter pub get` sem erro
+- [x] 3.2 `core/theme.dart` com `ColorScheme` claro e escuro a partir dos tokens do protótipo, `TextTheme` com as duas fontes, botões, campos e cartões com raio e área de toque ≥ 48 dp; `test/core/theme_test.dart` medindo contraste ≥ 4,5:1 de cada par de texto/fundo nos dois temas, passando
+- [x] 3.3 Widget `BrandMark` (`CustomPainter`, cores do tema, `Semantics` "Nós Dois"); teste de widget confere o rótulo de acessibilidade
 
 ## 4. Acesso à conta (app)
 
-- [ ] 4.1 `AuthService` em `features/auth/` (criar conta, entrar, Google com `url_launcher`, mensagens de erro) e função `nextStep(record)`; testes: ordem perfil → casal → início para os três cenários, e erro de login com e-mail inexistente e com senha errada dá a mesma mensagem
-- [ ] 4.2 `WelcomeScreen`, `SignUpScreen` e `SignInScreen` com o visual novo (skills ui-ux-pro-max e design-system); testes de widget: botão do Google aparece no Android e some no iOS, validação local não chama o servidor, cancelamento do Google volta sem mensagem de erro
+- [x] 4.1 `AuthService` em `features/auth/` (criar conta, entrar, Google com `url_launcher`, mensagens de erro) e função `nextStep(record)`; testes: ordem perfil → casal → início para os três cenários, e erro de login com e-mail inexistente e com senha errada dá a mesma mensagem
+- [x] 4.2 `WelcomeScreen`, `SignUpScreen` e `SignInScreen` com o visual novo (skills ui-ux-pro-max e design-system); testes de widget: botão do Google aparece no Android e some no iOS, validação local não chama o servidor, cancelamento do Google volta sem mensagem de erro
 - [ ] 4.3 `_Gate` em `app.dart` usando `nextStep`; remover a `AuthScreen` antiga; `flutter analyze` sem aviso
 
 ## 5. Sobre você (app)
 
-- [ ] 5.1 `ProfileService` em `features/profile/` (carregar catálogo de interesses, `isComplete`, montar o corpo do `PATCH` com `declined`); testes: completo só com interesse + data, "prefiro não dizer" limpa o valor, pular não grava nada no campo
-- [ ] 5.2 `AboutYouScreen` com os 5 passos, seletor de mês/ano sem futuro, UFs em lista, "Pular" e "Prefiro não dizer" nos opcionais, nome editável no passo 1; testes de widget: não conclui sem os obrigatórios, conclui pulando os opcionais
-- [ ] 5.3 Textos das telas novas revisados com a skill humanizer (português do Brasil, sem jargão)
+- [x] 5.1 `ProfileService` em `features/profile/` (carregar catálogo de interesses, `isComplete`, montar o corpo do `PATCH` com `declined`); testes: completo só com interesse + data, "prefiro não dizer" limpa o valor, pular não grava nada no campo
+- [x] 5.2 `AboutYouScreen` com os 5 passos, seletor de mês/ano sem futuro, UFs em lista, "Pular" e "Prefiro não dizer" nos opcionais, nome editável no passo 1; testes de widget: não conclui sem os obrigatórios, conclui pulando os opcionais
+- [x] 5.3 Textos das telas novas revisados com a skill humanizer (português do Brasil, sem jargão)
 
 ## 6. Fechamento
 
