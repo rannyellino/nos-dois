@@ -45,10 +45,12 @@ relativa) de cada par usado (`onSurface`/`surface`, `onSurfaceVariant`/`surface`
 `onPrimaryContainer`/`primaryContainer`, `onSecondaryContainer`/`secondaryContainer`, `error`/`surface`) nos dois
 temas e falha abaixo de 4,5. Assim o escuro é ajustado até passar, e regressão futura quebra o teste.
 
-**3. Fontes empacotadas em `app/assets/fonts/`.** DM Sans (regular, 500, 600, 700) e Instrument Serif (regular) com
-as licenças OFL junto, declaradas no `pubspec.yaml`. `TextTheme`: `display*`/`headline*` em Instrument Serif, o
-resto em DM Sans. Alternativa descartada: pacote `google_fonts`, que baixa da internet na primeira abertura (falha
-offline e chama servidor do Google sem necessidade). Custo: ~300 KB no app.
+**3. Fontes empacotadas em `app/assets/fonts/`: Gelasio (títulos) e Selawik (texto).** O protótipo declara DM Sans
+e Instrument Serif mas nunca carrega as fontes, então o navegador usou Georgia e Segoe UI, e é esse o visual do vídeo
+de referência (`ref/`) que o usuário escolheu. As duas são da Microsoft e não podem ir no app: Gelasio (OFL) tem as
+medidas da Georgia, e Selawik (OFL, da própria Microsoft) é a substituta livre da Segoe UI; acentos do português
+conferidos. Pesos: Gelasio 400; Selawik 400, 600 e 700. `TextTheme`: `display*`/`headline*` em Gelasio, o resto em
+Selawik. Alternativa descartada: pacote `google_fonts`, que baixa da internet na primeira abertura. Custo: ~280 KB.
 
 **4. Marca desenhada em Flutter.** Widget `BrandMark` com `CustomPainter` (quadrado arredondado `secondaryContainer`
 e dois laços em `secondary`), envolto em `Semantics(label: 'Nós Dois')`. Evita dependência de SVG e acompanha o tema.
@@ -119,7 +121,8 @@ completude ficam em `ProfileService`, fora do widget.
 O app gera a plataforma `web` e, só quando `kIsWeb`, `main.dart` envolve o `MaterialApp` num `PhoneFrame` (largura
 fixa de 390 × 844 dp, centralizado, cantos arredondados, fundo neutro em volta) para o navegador mostrar o visual
 mobile, inclusive em tela cheia para apresentar. Em telas estreitas (largura < 500) a moldura some e o app ocupa a
-tela. Sem `kIsWeb` nada muda. Consequências: `AppConfig.pbUrl` passa a ter padrão `http://127.0.0.1:8090` no
+tela. Sem `kIsWeb` nada muda. Para apresentar, `?tema=claro` ou `?tema=escuro` na URL força o tema;
+sem parâmetro segue o sistema. Consequências: `AppConfig.pbUrl` passa a ter padrão `http://127.0.0.1:8090` no
 navegador; o botão do Google segue a regra "só Android" (`!kIsWeb && android`), então não aparece na prévia; no
 navegador o `flutter_secure_storage` guarda a sessão de forma mais fraca (localStorage cifrado), aceitável porque a
 web não é publicada. Nenhum pacote usado pelo app depende de `dart:io`, então o build web funciona sem condicional.

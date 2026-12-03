@@ -23,6 +23,7 @@ class NosDoisApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: kIsWeb ? previewThemeMode(Uri.base) : ThemeMode.system,
       // No navegador o app é só prévia do visual mobile: aparece numa moldura de celular.
       builder: kIsWeb ? (context, child) => PhoneFrame(child: child!) : null,
       home: _Gate(pb: pb),

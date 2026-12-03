@@ -7,8 +7,10 @@ abstract final class AppTokens {
   static const radiusField = 14.0;
   static const space = 8.0;
 
-  static const fontText = 'DM Sans';
-  static const fontDisplay = 'Instrument Serif';
+  // Visual do vídeo de referência (ref/): títulos em Georgia e texto em Segoe UI. As duas são da Microsoft e não podem
+  // ir no app; Gelasio tem as medidas da Georgia e Selawik é a substituta livre da Segoe UI (ambas OFL).
+  static const fontText = 'Selawik';
+  static const fontDisplay = 'Gelasio';
 
   // `ColorScheme` montado à mão porque `fromSeed` recalcula os tons e perde o creme do protótipo.
   // Contraste de cada par de texto/fundo conferido em test/core/theme_test.dart (>= 4,5:1).
@@ -149,10 +151,10 @@ class AppTheme {
     );
   }
 
-  /// Títulos de destaque na serifada da marca; o resto em DM Sans (16 no corpo, entrelinha 1,5).
+  /// Títulos de destaque na serifada da marca; o resto na sans (16 no corpo, entrelinha 1,5).
   static TextTheme _textTheme(TextTheme base) {
     TextStyle? display(TextStyle? s) =>
-        s?.copyWith(fontFamily: AppTokens.fontDisplay, fontWeight: FontWeight.w400, letterSpacing: -0.5);
+        s?.copyWith(fontFamily: AppTokens.fontDisplay, fontWeight: FontWeight.w400, letterSpacing: -0.3);
     return base.copyWith(
       displayLarge: display(base.displayLarge),
       displayMedium: display(base.displayMedium),
@@ -164,7 +166,7 @@ class AppTheme {
       titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       bodyLarge: base.bodyLarge?.copyWith(height: 1.5),
       bodyMedium: base.bodyMedium?.copyWith(height: 1.5),
-      labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w500),
+      labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
     );
   }
 }

@@ -17,7 +17,7 @@
 
 ## 3. Identidade visual (app)
 
-- [x] 3.1 Fontes DM Sans e Instrument Serif (com licenças OFL) em `app/assets/fonts/`, declaradas no `pubspec.yaml`; `flutter pub get` sem erro
+- [x] 3.1 Fontes Gelasio e Selawik (com licenças OFL; trocadas das antigas DM Sans e Instrument Serif para seguir o vídeo de `ref/`) em `app/assets/fonts/`, declaradas no `pubspec.yaml`; `flutter pub get` sem erro
 - [x] 3.2 `core/theme.dart` com `ColorScheme` claro e escuro a partir dos tokens do protótipo, `TextTheme` com as duas fontes, botões, campos e cartões com raio e área de toque ≥ 48 dp; `test/core/theme_test.dart` medindo contraste ≥ 4,5:1 de cada par de texto/fundo nos dois temas, passando
 - [x] 3.3 Widget `BrandMark` (`CustomPainter`, cores do tema, `Semantics` "Nós Dois"); teste de widget confere o rótulo de acessibilidade
 

@@ -11,6 +11,12 @@ Widget _app() => MaterialApp(
     );
 
 void main() {
+  test('prévia aceita ?tema=claro e ?tema=escuro e segue o sistema sem parâmetro', () {
+    expect(previewThemeMode(Uri.parse('http://x/?tema=claro')), ThemeMode.light);
+    expect(previewThemeMode(Uri.parse('http://x/?tema=escuro')), ThemeMode.dark);
+    expect(previewThemeMode(Uri.parse('http://x/')), ThemeMode.system);
+  });
+
   testWidgets('tela larga mostra o app numa moldura de 390 de largura', (tester) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;

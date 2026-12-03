@@ -6,7 +6,8 @@ Hoje a primeira tela do app é um formulário cru de e-mail e senha, com o tema 
 pede o nome. Para sugerir algo que faça sentido para o casal, o app precisa conhecer melhor cada pessoa (interesses e
 há quanto tempo estão juntos), e a primeira impressão precisa ter cara própria. O protótipo web da branch
 `prototipo-web-recados-desafios` já tem uma identidade visual aprovada (ameixa, coral e creme, com DM Sans e
-Instrument Serif), que dá para aproveitar sem trazer o servidor Node nem as funcionalidades de lá.
+Instrument Serif declaradas, mas o vídeo de referência em `ref/` mostra Georgia e Segoe UI, que são as que o navegador
+usou), que dá para aproveitar sem trazer o servidor Node nem as funcionalidades de lá.
 
 ## What Changes
 
@@ -22,7 +23,7 @@ Instrument Serif), que dá para aproveitar sem trazer o servidor Node nem as fun
 - **Tempo juntos no casal**: ao criar o vínculo, o mês/ano de quem criou vira o do casal; se estiver vazio, vale o de
   quem entrou pelo código.
 - **Identidade visual nova** em `lib/core/theme.dart`: paleta do protótipo em tokens, modo escuro derivado dela,
-  fontes DM Sans e Instrument Serif empacotadas no app (sem baixar da internet) e o símbolo da marca redesenhado em
+  fontes Gelasio e Selawik (equivalentes livres de Georgia e Segoe UI, como no vídeo de referência) empacotadas no app (sem baixar da internet) e o símbolo da marca redesenhado em
   Flutter. Vale para todas as telas que já existem, porque elas leem as cores do tema.
 
 **Fica de fora**:

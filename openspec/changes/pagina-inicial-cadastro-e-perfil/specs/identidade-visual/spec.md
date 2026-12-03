@@ -26,8 +26,8 @@ Em cada tema, todo par de cor de texto sobre o fundo em que ela é usada SHALL t
 - **THEN** nenhum par fica abaixo de 4,5:1
 
 ### Requirement: Fontes da marca sem internet
-O app SHALL usar DM Sans no texto corrido e Instrument Serif nos títulos de destaque e na marca, com as fontes dentro
-do próprio app, de modo que a primeira tela apareça igual com ou sem internet.
+O app SHALL usar uma serifada com as medidas da Georgia (Gelasio) nos títulos de destaque e na marca e uma sans no
+estilo da Segoe UI (Selawik) no texto corrido, como no vídeo de referência em `ref/`, com as fontes dentro do próprio app, de modo que a primeira tela apareça igual com ou sem internet.
 
 #### Scenario: Primeira abertura sem internet
 - **WHEN** o app é aberto pela primeira vez sem conexão

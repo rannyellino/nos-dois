@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 /// Moldura de celular para a prévia no navegador: o produto é Android/iOS, e a web serve só para ver e apresentar o
 /// visual mobile. Em tela estreita (o próprio celular) a moldura some e o app ocupa a tela.
+/// Tema da prévia web: `?tema=claro` ou `?tema=escuro` força o tema para apresentar; sem parâmetro segue o sistema.
+ThemeMode previewThemeMode(Uri url) => switch (url.queryParameters['tema']) {
+      'claro' => ThemeMode.light,
+      'escuro' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+
 class PhoneFrame extends StatelessWidget {
   const PhoneFrame({super.key, required this.child});
 

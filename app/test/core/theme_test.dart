@@ -47,7 +47,7 @@ void main() {
         expect(contrast(s.outline, s.surfaceContainerLowest), greaterThanOrEqualTo(3));
         expect(contrast(s.outline, s.surface), greaterThanOrEqualTo(3));
       });
-      test('títulos na serifada da marca e corpo em DM Sans', () {
+      test('títulos na serifada (Gelasio) e corpo na sans (Selawik)', () {
         final t = entry.value.textTheme;
         expect(t.displaySmall?.fontFamily, AppTokens.fontDisplay);
         expect(t.headlineMedium?.fontFamily, AppTokens.fontDisplay);
