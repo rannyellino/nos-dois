@@ -9,12 +9,12 @@
 
 ## 2. App
 
-- [ ] 2.1 Data por extenso em português (`core/dates.dart`) e saudação com primeiro nome; testes: "terça-feira, 1 de dezembro" e "Olá, Ana."
-- [ ] 2.2 `TodayService` com foto e `RhythmService`; testes de parse (com foto, sem foto, sem duração; ritmo com semana)
-- [ ] 2.3 `ActivityCard` (foto ou cabeçalho de cor, sem duração quando faltar, botão concluir → concluída desativado) com skills ui-ux-pro-max e flutter-expert; testes de widget dos três cenários do cartão
-- [ ] 2.4 `RhythmCard` (diamantes, dias seguidos, semana com leitura acessível, convite de casal novo); testes de widget: casal novo 0/0 com convite, semana com terça marcada
-- [ ] 2.5 `TodayScreen` montada (cabeçalho, atividade, ritmo, conversa; carregando, erro, dia sem atividade) e aviso "+10 diamantes" ao concluir; testes de widget: ordem dos cartões, dia sem atividade mantém o ritmo, concluir recarrega e mostra o aviso
-- [ ] 2.6 Textos revisados com a skill humanizer
+- [x] 2.1 Data por extenso em português (`core/dates.dart`) e saudação com primeiro nome; testes: "terça-feira, 1 de dezembro" e "Olá, Ana."
+- [x] 2.2 `TodayService` com foto e `RhythmService`; testes de parse (com foto, sem foto, sem duração; ritmo com semana)
+- [x] 2.3 `ActivityCard` (foto ou cabeçalho de cor, sem duração quando faltar, botão concluir → concluída desativado) com skills ui-ux-pro-max e flutter-expert; testes de widget dos três cenários do cartão
+- [x] 2.4 `RhythmCard` (diamantes, dias seguidos, semana com leitura acessível, convite de casal novo); testes de widget: casal novo 0/0 com convite, semana com terça marcada
+- [x] 2.5 `TodayScreen` montada (cabeçalho, atividade, ritmo, conversa; carregando, erro, dia sem atividade) e aviso "+10 diamantes" ao concluir; testes de widget: ordem dos cartões, dia sem atividade mantém o ritmo, concluir recarrega e mostra o aviso
+- [x] 2.6 Textos revisados com a skill humanizer
 
 ## 3. Fechamento
 

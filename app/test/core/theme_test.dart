@@ -23,6 +23,7 @@ void main() {
       'onSurfaceVariant/surface': (s.onSurfaceVariant, s.surface),
       'onSurfaceVariant/surfaceContainerLow': (s.onSurfaceVariant, s.surfaceContainerLow),
       'onSurfaceVariant/surfaceContainerLowest': (s.onSurfaceVariant, s.surfaceContainerLowest),
+      'onSurfaceVariant/surfaceContainerHigh (dia da semana)': (s.onSurfaceVariant, s.surfaceContainerHigh),
       'onPrimary/primary': (s.onPrimary, s.primary),
       'onPrimaryContainer/primaryContainer': (s.onPrimaryContainer, s.primaryContainer),
       'onSurface/primaryContainer (chip selecionado)': (s.onSurface, s.primaryContainer),
