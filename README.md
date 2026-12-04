@@ -64,6 +64,13 @@ Se o e-mail do Google já tem conta criada por e-mail e senha, o PocketBase entr
 uma aleatória (proteção contra alguém criar conta antes com o e-mail de outra pessoa). Daí em diante essa pessoa
 entra pelo Google. O botão "Continuar com Google" só aparece no Android até existir "Entrar com Apple".
 
+#### Foto das atividades do catálogo
+
+Cada atividade (painel `/_/` → `activities` → campo `image`) pode ter uma foto, que aparece no cartão da tela
+"Hoje". Use WebP ou JPEG de 1200×800 com até ~80 KB (o servidor aceita até 300 KB) e só imagens com direito de uso.
+Sem foto, o cartão mostra uma faixa na cor da marca. A foto do catálogo é pública (igual para todos, sem dado de
+ninguém); as fotos do casal continuam protegidas.
+
 ### App
 
 Na primeira vez, gere as pastas nativas (não mexe em `lib/` nem no `pubspec.yaml`):

@@ -18,8 +18,8 @@
 
 ## 3. Fechamento
 
-- [ ] 3.1 README: como cadastrar foto de atividade (formato e tamanho)
-- [ ] 3.2 `flutter analyze`, `flutter test` e `python tests/smoke_test.py` sem erro
+- [x] 3.1 README: como cadastrar foto de atividade (formato e tamanho)
+- [x] 3.2 `flutter analyze`, `flutter test` e `python tests/smoke_test.py` sem erro
 - [ ] 3.3 Prévia no navegador (`?tema=claro` e `?tema=escuro`) da tela "Hoje" com e sem foto, antes e depois de concluir, comparando com `ref/`
 
 ## Workflow follow-up
