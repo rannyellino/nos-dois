@@ -210,6 +210,49 @@ for label, first, second, expected in (
     st, r = call("POST", "/api/nd/couple/join", t2, {"code": c["invite_code"]})
     check(label, st == 200 and created == first and couple_since(t2, c["id"]) == expected, (st, created, couple_since(t2, c["id"])))
 
+# --- Ritmo do casal e atividade concluída (datas passadas: ver tests/nd_test.js) ---
+def new_couple():
+    t1, _ = new_user("r1")
+    t2, _ = new_user("r2")
+    st, c = call("POST", "/api/nd/couple/create", t1)
+    call("POST", "/api/nd/couple/join", t2, {"code": c["invite_code"]})
+    return t1, t2
+
+
+r1, r2 = new_couple()
+st, rh = call("GET", "/api/nd/rhythm", r1)
+check("casal novo: 0 diamantes e 0 dias",
+      st == 200 and rh["diamonds"] == 0 and rh["streak"] == 0 and len(rh["week"]) == 7
+      and not any(d["done"] for d in rh["week"]) and sum(d["today"] for d in rh["week"]) == 1, (st, rh))
+st, td = call("GET", "/api/nd/today", r1)
+by_slot = {i["slot"]: i for i in td["items"]}
+check("sugestão sem foto traz a foto vazia", st == 200 and all(i["activity"]["image"] == "" for i in td["items"]), (st, td))
+
+conv = by_slot["conversation"]["id"]
+call("PATCH", f"/api/collections/couple_activities/records/{conv}", r1, {"status": "skipped"})
+st, r = call("PATCH", f"/api/collections/couple_activities/records/{conv}", r1, {"status": "done"})
+check("pulada pode virar concluída", st == 200 and r["status"] == "done", (st, r))
+st, rh = call("GET", "/api/nd/rhythm", r1)
+check("conversa não vale diamante", rh["diamonds"] == 0, rh)
+
+act = by_slot["activity"]["id"]
+st, r = call("PATCH", f"/api/collections/couple_activities/records/{act}", r1, {"status": "done"})
+st2, _ = call("PATCH", f"/api/collections/couple_activities/records/{act}", r2, {"status": "done"})
+st, rh = call("GET", "/api/nd/rhythm", r2)
+today_cell = [d for d in rh["week"] if d["today"]][0]
+check("concluir hoje: 10 diamantes, 1 dia, hoje marcado (os dois concluindo não dobra)",
+      st == 200 and st2 == 200 and rh["diamonds"] == 10 and rh["streak"] == 1 and today_cell["done"], rh)
+for back in ("pending", "skipped"):
+    st, r = call("PATCH", f"/api/collections/couple_activities/records/{act}", r2, {"status": back})
+    check(f"concluída não volta para {back}", st == 400, (st, r))
+st, r = call("GET", f"/api/collections/couple_activities/records/{act}", r1)
+check("atividade continua concluída", r.get("status") == "done", r)
+
+st, rh = call("GET", "/api/nd/rhythm", caio)
+check("outro casal continua com 0", st == 200 and rh["diamonds"] == 0, (st, rh))
+st, rh = call("GET", "/api/nd/rhythm", duda)
+check("ritmo sem casal é recusado", st == 400, (st, rh))
+
 print()
 print(f"{len(failures)} falha(s)" if failures else "Tudo certo.")
 sys.exit(1 if failures else 0)

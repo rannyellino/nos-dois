@@ -64,6 +64,7 @@ bash scripts/get-pocketbase.sh          # baixa o binário fixado para a máquin
 ./pocketbase migrate up                 # aplica migrations sem subir o servidor
 ./pocketbase migrate create "nome"      # migration vazia em pb_migrations/
 python tests/smoke_test.py              # com o serve rodando: regras de casal/fotos/rules de ponta a ponta (só local)
+node --test tests/nd_test.js            # funções puras de pb_hooks/lib/nd.js (ritmo, datas), sem servidor
 
 # App (de app/)
 flutter pub get

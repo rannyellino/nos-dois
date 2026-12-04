@@ -25,7 +25,7 @@
 
 - [x] 4.1 `AuthService` em `features/auth/` (criar conta, entrar, Google com `url_launcher`, mensagens de erro) e função `nextStep(record)`; testes: ordem perfil → casal → início para os três cenários, e erro de login com e-mail inexistente e com senha errada dá a mesma mensagem
 - [x] 4.2 `WelcomeScreen`, `SignUpScreen` e `SignInScreen` com o visual novo (skills ui-ux-pro-max e design-system); testes de widget: botão do Google aparece no Android e some no iOS, validação local não chama o servidor, cancelamento do Google volta sem mensagem de erro
-- [ ] 4.3 `_Gate` em `app.dart` usando `nextStep`; remover a `AuthScreen` antiga; `flutter analyze` sem aviso
+- [x] 4.3 `_Gate` em `app.dart` usando `nextStep`; remover a `AuthScreen` antiga; `flutter analyze` sem aviso
 
 ## 5. Sobre você (app)
 
@@ -36,7 +36,7 @@
 ## 6. Fechamento
 
 - [x] 6.1 `README.md`: dependência `url_launcher`, como configurar o Google no painel de cada ambiente, redirect de produção e teste no emulador com `adb reverse` + `PB_URL=http://127.0.0.1:8090`
-- [ ] 6.2 Suítes completas: `flutter analyze`, `flutter test` e `python tests/smoke_test.py` sem erro
+- [x] 6.2 Suítes completas: `flutter analyze`, `flutter test` e `python tests/smoke_test.py` sem erro
 - [ ] 6.3 Prévia no navegador (`flutter run -d chrome`), nos temas claro e escuro: página inicial, cadastro por e-mail e "Sobre você" na moldura de celular, prontos para apresentar
 - [ ] 6.4 Conferência manual no emulador Android, nos temas claro e escuro: página inicial, cadastro por e-mail, login com Google de ponta a ponta, "Sobre você" até a tela do casal, teclado sem cobrir campo
 

@@ -2,10 +2,10 @@
 
 ## 1. Backend
 
-- [ ] 1.1 Migration `activities.image` (público, imagem, ≤ 300 KB, thumb `800x0`); `migrate up`, `down 1` e `up` sem erro; smoke test atual passando
-- [ ] 1.2 `serializeCoupleActivity` devolve `activity.image` (caminho ou ""); casos no smoke test: sugestão com foto traz o caminho, sem foto traz ""
-- [ ] 1.3 Hook em `couple_activities`: concluída não volta para `pending`/`skipped`; casos no smoke test (`done` → `pending` recusado, `skipped` → `done` aceito)
-- [ ] 1.4 `rhythmFrom(dates, today)` em `lib/nd.js` + rota `GET /api/nd/rhythm`; casos no smoke test com datas gravadas direto pelo superusuário: 1º dia = 10, conversa não conta, sequência 3 com hoje, 2 com hoje em aberto, 0 com um dia perdido, casais separados, conta sem casal recusada, casal novo = 0/0
+- [x] 1.1 Migration `activities.image` (público, imagem, ≤ 300 KB, thumb `800x0`); `migrate up`, `down 1` e `up` sem erro; smoke test atual passando
+- [x] 1.2 `serializeCoupleActivity` devolve `activity.image` (caminho ou ""); casos no smoke test: sugestão com foto traz o caminho, sem foto traz ""
+- [x] 1.3 Hook em `couple_activities`: concluída não volta para `pending`/`skipped`; casos no smoke test (`done` → `pending` recusado, `skipped` → `done` aceito)
+- [x] 1.4 `rhythmFrom(dates, today)` em `lib/nd.js` + rota `GET /api/nd/rhythm`; datas passadas testadas na função pura (`backend/tests/nd_test.js`, Node: sequência 3 com hoje, 2 com hoje em aberto, 0 com um dia perdido, semana); de ponta a ponta no smoke test: casal novo = 0/0, 1º dia = 10, conversa não conta, os dois concluindo não dobra, casais separados, conta sem casal recusada
 
 ## 2. App
 

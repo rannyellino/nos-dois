@@ -126,11 +126,50 @@ function serializeCoupleActivity(ca, activity) {
       description: activity.getString("description"),
       kind: activity.getString("kind"),
       duration_min: activity.getInt("duration_min"),
+      // Caminho do arquivo (o app junta com o endereço do servidor e pede a miniatura) ou "" quando não há foto.
+      image: activity.getString("image") ? "/api/files/activities/" + activity.id + "/" + activity.getString("image") : "",
     },
   };
 }
 
+const DIAMONDS_PER_DAY = 10;
+const DAY_MS = 24 * 3600 * 1000;
+
+function shiftDate(date, days) {
+  return new Date(new Date(date + "T00:00:00Z").getTime() + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Ritmo do casal a partir das datas (YYYY-MM-DD, dia de Brasília) em que a atividade do dia foi concluída.
+ * Calculado sempre do histórico, sem contador gravado: não tem como divergir nem contar o mesmo dia duas vezes.
+ * Sequência termina hoje, ou ontem se hoje ainda está em aberto (o dia só "perde" quando acaba).
+ */
+function rhythmFrom(dates, today) {
+  const done = {};
+  for (const d of dates) done[d] = true;
+  const days = Object.keys(done).length;
+
+  let streak = 0;
+  let day = done[today] ? today : shiftDate(today, -1);
+  while (done[day]) {
+    streak++;
+    day = shiftDate(day, -1);
+  }
+
+  // Semana de segunda a domingo; getUTCDay: 0 = domingo.
+  const weekday = new Date(today + "T00:00:00Z").getUTCDay();
+  const monday = shiftDate(today, -((weekday + 6) % 7));
+  const week = [];
+  for (let i = 0; i < 7; i++) {
+    const date = shiftDate(monday, i);
+    week.push({ date: date, day: parseInt(date.slice(8), 10), done: !!done[date], today: date === today });
+  }
+  return { diamonds: days * DIAMONDS_PER_DAY, streak: streak, week: week };
+}
+
 module.exports = {
+  DIAMONDS_PER_DAY,
+  rhythmFrom,
   MAX_PHOTOS_PER_DAY,
   DAILY_SLOTS,
   localDate,

@@ -15,7 +15,7 @@ antes de começar.
 | Android Studio (+ emulador) | rodar no Android | pelo instalador do Flutter |
 | Xcode (só no macOS) | rodar/publicar no iOS | App Store |
 | Python 3.10+ | smoke test do backend e scripts da skill ui-ux-pro-max | https://www.python.org |
-| Node.js 18+ e OpenSpec CLI | especificações (SDD) | `npm install -g @fission-ai/openspec` (projeto iniciado na 1.15) |
+| Node.js 18+ e OpenSpec CLI | especificações (SDD) e testes das funções do backend | `npm install -g @fission-ai/openspec` (projeto iniciado na 1.15) |
 | bash e curl | script do PocketBase | no Windows, o Git Bash que vem com o Git |
 | Claude Code (opcional) | agente com as skills e comandos do projeto | https://claude.com/claude-code |
 
@@ -44,6 +44,7 @@ Teste de ponta a ponta das regras, com o `serve` rodando (em outro terminal):
 
 ```bash
 python tests/smoke_test.py
+node --test tests/nd_test.js     # funções puras dos hooks (ritmo do casal, datas); não precisa do servidor
 ```
 
 No Windows o PocketBase não recarrega `pb_hooks/` sozinho: depois de mudar um hook, pare e suba o `serve` de novo.
@@ -100,7 +101,7 @@ flutter test
 - **Funcionalidade nova ou mudança de regra**: primeiro a especificação com OpenSpec (`/opsx:propose` no Claude Code),
   a outra pessoa revisa e só então implementamos (`/opsx:apply`) e arquivamos (`/opsx:archive`). Detalhes em
   `docs/desenvolvimento.md`. Mudanças em aberto ficam em `openspec/changes/`, as specs vigentes em `openspec/specs/`.
-- **Testes antes de commit**: `python tests/smoke_test.py` (backend) e `flutter analyze` + `flutter test` (app).
+- **Testes antes de commit**: `python tests/smoke_test.py` e `node --test tests/nd_test.js` (backend) e `flutter analyze` + `flutter test` (app).
 - **Git**: Conventional Commits (`feat(app): ...`, `fix(backend): ...`), um commit por unidade lógica.
 - **Schema** só muda por migration nova em `backend/pb_migrations/`; nunca editar migration que já foi para a `main`.
 - **Skills**: ficam em `.claude/skills/`; a tabela de quando usar cada uma está no `CLAUDE.md`.
