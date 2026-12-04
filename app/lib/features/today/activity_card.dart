@@ -46,7 +46,16 @@ class ActivityCard extends StatelessWidget {
                 _Facts(durationMin: item.durationMin, color: onCard),
                 const SizedBox(height: 18),
                 if (item.done)
-                  const FilledButton.tonal(onPressed: null, child: Text('Atividade concluída'))
+                  // Desativado, mas legível: mostra uma situação, não uma ação apagada.
+                  FilledButton.tonalIcon(
+                    onPressed: null,
+                    style: FilledButton.styleFrom(
+                      disabledBackgroundColor: scheme.secondaryContainer,
+                      disabledForegroundColor: scheme.onSecondaryContainer,
+                    ),
+                    icon: const Icon(Icons.check, size: 18),
+                    label: const Text('Atividade concluída'),
+                  )
                 else
                   FilledButton(
                     onPressed: busy ? null : onComplete,

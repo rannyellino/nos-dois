@@ -51,7 +51,9 @@ void main() {
     expect(taps, 1);
 
     await pumpCard(tester, todayItem(done: true), onComplete: () => taps++);
-    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Atividade concluída'));
+    final button = tester.widget<ButtonStyleButton>(
+      find.ancestor(of: find.text('Atividade concluída'), matching: find.byWidgetPredicate((w) => w is FilledButton)),
+    );
     expect(button.onPressed, isNull);
   });
 }
