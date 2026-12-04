@@ -14,16 +14,12 @@ class TodayScreen extends StatefulWidget {
     required this.today,
     required this.rhythm,
     required this.userName,
-    required this.inviteCode,
     this.clock = DateTime.now,
   });
 
   final TodayService today;
   final RhythmService rhythm;
   final String userName;
-
-  /// Código do casal para o aviso de convite enquanto o par não entrou.
-  final Future<String> Function() inviteCode;
   final DateTime Function() clock;
 
   @override
@@ -123,7 +119,6 @@ class _TodayScreenState extends State<TodayScreen> {
           return _Body(
             children: [
               header,
-              if (!data.partnerJoined) ...[_InviteBanner(code: widget.inviteCode), const SizedBox(height: 16)],
               if (activity != null)
                 ActivityCard(
                   item: activity,
@@ -295,34 +290,6 @@ class _ErrorBox extends StatelessWidget {
           const SizedBox(height: 16),
           OutlinedButton(onPressed: onRetry, child: const Text('Tentar de novo')),
         ],
-      ),
-    );
-  }
-}
-
-/// Enquanto o par não entrou, mostra o código para convidar (vira o botão "Convidar" na barra de cima depois).
-class _InviteBanner extends StatelessWidget {
-  const _InviteBanner({required this.code});
-
-  final Future<String> Function() code;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.secondaryContainer,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: FutureBuilder<String>(
-          future: code(),
-          builder: (context, snap) => Text(
-            snap.hasData
-                ? 'Seu par ainda não entrou. Mande o código ${snap.data} para seu par digitar em "Já tenho um código".'
-                : 'Seu par ainda não entrou.',
-            style: TextStyle(color: theme.colorScheme.onSecondaryContainer),
-          ),
-        ),
       ),
     );
   }

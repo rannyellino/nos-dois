@@ -15,7 +15,6 @@ Future<void> pumpToday(WidgetTester tester, FakeToday today, FakeRhythm rhythm) 
         today: today,
         rhythm: rhythm,
         userName: 'Ana Souza',
-        inviteCode: () async => 'ABC234',
         clock: () => DateTime(2026, 12, 1, 10),
       ),
     ),
@@ -63,11 +62,5 @@ void main() {
     expect(find.textContaining('Algo deu errado'), findsNothing);
     expect(find.text('Atividade concluída'), findsOneWidget);
     expect(find.text('1 dia seguido'), findsOneWidget);
-  });
-
-  testWidgets('par ainda não entrou: aviso com o código', (tester) async {
-    final today = FakeToday([todayItem()], partnerJoined: false);
-    await pumpToday(tester, today, FakeRhythm(today));
-    expect(find.textContaining('ABC234'), findsOneWidget);
   });
 }

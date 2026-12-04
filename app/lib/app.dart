@@ -7,6 +7,7 @@ import 'core/theme.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/couple/couple_screen.dart';
+import 'features/couple/couple_service.dart';
 import 'features/home/home_screen.dart';
 import 'features/profile/about_you_screen.dart';
 import 'features/profile/profile_service.dart';
@@ -32,10 +33,20 @@ class NosDoisApp extends StatelessWidget {
 }
 
 /// Troca a tela da raiz sozinho quando a sessão muda (entrar, completar o perfil, formar o casal, sair).
-class _Gate extends StatelessWidget {
+class _Gate extends StatefulWidget {
   const _Gate({required this.pb});
 
   final PocketBase pb;
+
+  @override
+  State<_Gate> createState() => _GateState();
+}
+
+class _GateState extends State<_Gate> {
+  /// Código do espaço que acabou de ser criado: o início abre o convite uma vez.
+  String? _newInvite;
+
+  PocketBase get pb => widget.pb;
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +62,16 @@ class _Gate extends StatelessWidget {
               initialName: user.getStringValue('name'),
               onSignOut: pb.authStore.clear,
             ),
-          AppStep.couple => CoupleScreen(pb: pb),
-          AppStep.home => HomeScreen(pb: pb),
+          AppStep.couple => CoupleScreen(
+              service: CoupleService(pb),
+              onCreated: (code) => _newInvite = code,
+              onSignOut: pb.authStore.clear,
+            ),
+          AppStep.home => HomeScreen(
+              pb: pb,
+              inviteOnStart: _newInvite,
+              onInviteShown: () => _newInvite = null,
+            ),
         };
       },
     );

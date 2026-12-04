@@ -19,8 +19,13 @@ class AboutYouScreen extends StatefulWidget {
     required this.service,
     required this.initialName,
     required this.onSignOut,
+    this.initial,
     this.now,
   });
+
+  /// Perfil salvo: com ele a tela abre em modo de edição (preenchida, "Salvar" no fim, "Cancelar" na barra) e
+  /// fecha devolvendo true ao salvar.
+  final RecordModel? initial;
 
   final ProfileService service;
   final String initialName;
@@ -36,7 +41,8 @@ class AboutYouScreen extends StatefulWidget {
 class _AboutYouScreenState extends State<AboutYouScreen> {
   static const _total = 5;
 
-  final _draft = ProfileDraft();
+  late final ProfileDraft _draft =
+      widget.initial == null ? ProfileDraft() : ProfileDraft.fromRecord(widget.initial!);
   final _name = TextEditingController();
   final _city = TextEditingController();
   final _profession = TextEditingController();
@@ -50,7 +56,9 @@ class _AboutYouScreenState extends State<AboutYouScreen> {
   @override
   void initState() {
     super.initState();
-    _name.text = widget.initialName;
+    _name.text = _editing ? _draft.name : widget.initialName;
+    _city.text = _draft.city;
+    _profession.text = _draft.professionText;
     _interests = widget.service.interests();
   }
 
@@ -63,6 +71,7 @@ class _AboutYouScreenState extends State<AboutYouScreen> {
   }
 
   bool get _optional => _step >= 2;
+  bool get _editing => widget.initial != null;
 
   /// Confere o passo atual; devolve a mensagem do que falta ou null.
   String? _validateStep() {
@@ -138,7 +147,8 @@ class _AboutYouScreenState extends State<AboutYouScreen> {
     });
     try {
       await widget.service.save(_draft);
-      // O app troca de tela sozinho quando a sessão recarrega com o perfil completo.
+      // Cadastro: o app troca de tela sozinho quando a sessão recarrega. Edição: volta para o Perfil.
+      if (_editing && mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -172,7 +182,10 @@ class _AboutYouScreenState extends State<AboutYouScreen> {
         automaticallyImplyLeading: false,
         title: Text('Passo ${_step + 1} de $_total', style: theme.textTheme.titleMedium),
         actions: [
-          if (_step == 0) TextButton(onPressed: widget.onSignOut, child: const Text('Sair')),
+          if (_editing)
+            TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar'))
+          else if (_step == 0)
+            TextButton(onPressed: widget.onSignOut, child: const Text('Sair')),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
@@ -210,11 +223,15 @@ class _AboutYouScreenState extends State<AboutYouScreen> {
                     FormMessage(_error),
                     const SizedBox(height: 16),
                     BusyButton(
-                      label: _step == _total - 1 ? 'Concluir' : 'Continuar',
+                      label: _step == _total - 1 ? (_editing ? 'Salvar' : 'Concluir') : 'Continuar',
                       busy: _saving,
                       onPressed: _next,
                     ),
-                    if (_optional) TextButton(onPressed: _saving ? null : _skip, child: const Text('Pular')),
+                    if (_optional)
+                      TextButton(
+                        onPressed: _saving ? null : _skip,
+                        child: Text(_editing ? 'Limpar resposta' : 'Pular'),
+                      ),
                   ],
                 ),
               ),

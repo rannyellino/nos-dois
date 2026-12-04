@@ -99,4 +99,88 @@ void main() {
     // Com "hoje" em dez/2026, dezembro existe; o teste do limite fica pela ausência de mês seguinte.
     expect(find.text('Janeiro'), findsNothing);
   });
+
+  group('modo de edição', () {
+    final saved = RecordModel({
+      'id': 'u1',
+      'name': 'Ana Souza',
+      'interests': ['i1'],
+      'together_since': '2019-03',
+      'children': 'no',
+      'profession': 'Professora',
+      'declined': <String>[],
+    });
+
+    Future<bool?> openEditor(WidgetTester tester, FakeProfile service) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      bool? result;
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => result = await Navigator.of(context).push<bool>(MaterialPageRoute(
+              builder: (_) => AboutYouScreen(
+                service: service,
+                initialName: '',
+                initial: saved,
+                onSignOut: () {},
+                now: DateTime(2026, 12, 3),
+              ),
+            )),
+            child: const Text('abrir'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      return result;
+    }
+
+    Future<void> next(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('abre preenchido e salva a profissão nova', (tester) async {
+      final service = FakeProfile();
+      await openEditor(tester, service);
+      expect(find.text('Cancelar'), findsOneWidget);
+      for (var i = 0; i < 4; i++) {
+        await next(tester, 'Continuar');
+      }
+      expect(find.text('Professora'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextField, 'Professora'), 'Designer');
+      expect(find.text('Limpar resposta'), findsOneWidget);
+      await next(tester, 'Salvar');
+
+      expect(service.saved!['profession'], 'Designer');
+      expect(service.saved!['name'], 'Ana Souza');
+      expect(service.saved!['interests'], ['i1']);
+      expect(service.saved!['together_since'], '2019-03');
+      expect(service.saved!['children'], 'no');
+      expect(find.text('abrir'), findsOneWidget); // voltou para quem abriu
+    });
+
+    testWidgets('cancelar não salva nada', (tester) async {
+      final service = FakeProfile();
+      await openEditor(tester, service);
+      await tester.enterText(find.widgetWithText(TextField, 'Ana Souza'), 'Outro nome');
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(service.saved, isNull);
+      expect(find.text('abrir'), findsOneWidget);
+    });
+
+    testWidgets('sem interesse não salva', (tester) async {
+      final service = FakeProfile();
+      await openEditor(tester, service);
+      await tester.tap(find.text('Cinema')); // desmarca o único interesse
+      await next(tester, 'Continuar');
+      expect(find.text('Escolha pelo menos um interesse.'), findsOneWidget);
+      expect(service.saved, isNull);
+    });
+  });
 }
