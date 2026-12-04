@@ -5,6 +5,9 @@ Cria usuários descartáveis com e-mail aleatório; nunca rodar contra produçã
 """
 
 import base64
+import http.client
+import threading
+import urllib.parse
 import datetime
 import json
 import sys
@@ -252,6 +255,52 @@ st, rh = call("GET", "/api/nd/rhythm", caio)
 check("outro casal continua com 0", st == 200 and rh["diamonds"] == 0, (st, rh))
 st, rh = call("GET", "/api/nd/rhythm", duda)
 check("ritmo sem casal é recusado", st == 400, (st, rh))
+
+# --- Realtime do casal: só membro recebe o evento de "par entrou" ---
+def listen(token, topic, seconds=4):
+    """Assina `topic` pelo SSE do PocketBase e devolve a lista de eventos recebidos em `seconds`."""
+    url = urllib.parse.urlparse(BASE)
+    conn = http.client.HTTPConnection(url.hostname, url.port, timeout=seconds)
+    conn.request("GET", "/api/realtime")
+    resp = conn.getresponse()
+    events, client_id = [], None
+    while client_id is None:
+        line = resp.fp.readline().decode()
+        if line.startswith("id:"):
+            client_id = line[3:].strip()
+    st, r = call("POST", "/api/realtime", token, {"clientId": client_id, "subscriptions": [topic]})
+    assert st == 204, (st, r)
+
+    def read():
+        try:
+            while True:
+                line = resp.fp.readline().decode()
+                if not line:
+                    return
+                if line.startswith("event:") and topic.split("/")[0] in line:
+                    events.append(line)
+        except Exception:
+            return  # fim do tempo: o socket fecha
+
+    t = threading.Thread(target=read, daemon=True)
+    t.start()
+    return events, t, conn
+
+
+owner, _ = new_user("rt1")
+partner, _ = new_user("rt2")
+outsider, _ = new_user("rt3")
+st, c = call("POST", "/api/nd/couple/create", owner)
+topic = f"couples/{c['id']}"
+owner_events, t1, c1 = listen(owner, topic)
+outsider_events, t2, c2 = listen(outsider, topic)
+st, r = call("POST", "/api/nd/couple/join", partner, {"code": c["invite_code"]})
+t1.join(5)
+t2.join(5)
+c1.close()
+c2.close()
+check("quem criou recebe o evento quando o par entra", st == 200 and len(owner_events) >= 1, owner_events)
+check("conta de fora não recebe evento do casal alheio", outsider_events == [], outsider_events)
 
 print()
 print(f"{len(failures)} falha(s)" if failures else "Tudo certo.")
